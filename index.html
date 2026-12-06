@@ -37,6 +37,14 @@ small{font-size:.62em;color:var(--mute);font-family:var(--ui);font-weight:500;ma
 .navin{display:flex;align-items:center;gap:24px;height:60px}
 .brand{font:24px var(--disp);white-space:nowrap;background:linear-gradient(transparent 55%,var(--hl) 55% 90%,transparent 90%);padding:0 2px;color:var(--ink)}
 .tabs{display:flex;gap:4px;margin-right:auto}
+.auth{order:3;display:flex;align-items:center;gap:8px}
+.auth:empty{display:none}
+.auth .av{width:30px;height:30px;border-radius:50%;background:var(--hl);color:var(--on-hl);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.auth .who{font-weight:700;font-size:14px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth .pill{min-height:40px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.auth .gbtn{display:inline-flex;align-items:center;gap:8px}
+.auth .gbtn::before{content:"G";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid #4285f4;color:#4285f4;font-size:11px;font-weight:800}
+@media(max-width:599px){.auth{margin-left:auto}.auth .who{display:none}}
 .tabs a{display:flex;align-items:center;gap:8px;padding:0 14px;height:60px;color:var(--mute);text-decoration:none;font-weight:700;white-space:nowrap;position:relative}
 .tabs a svg{width:18px;height:18px;flex:none}
 .tabs a.on{color:var(--ink)}
@@ -348,6 +356,7 @@ footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
 <body>
 <nav class="top"><div class="wrap navin">
   <span class="brand">TOEIC 900</span>
+  <div class="auth" id="auth"></div>
   <div class="tabs">
     <a href="#today" data-v="today"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7l1.6 1.6L12 5.4M7 12.5h6M7 15h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>오늘 루틴</a>
     <a href="#review" data-v="review"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="15" r="2.4" fill="currentColor"/><circle cx="14" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="4.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 13.7l4.1-2.4M12.2 8.5L8.9 5.9" stroke="currentColor" stroke-width="1.6"/></svg>복습 플랜</a>
@@ -822,9 +831,12 @@ const ICON={play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11
 mic:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="9" rx="2.5" fill="currentColor"/><path d="M3 8a5 5 0 0 0 10 0M8 13v2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>'};
 
 // ---------- state ----------
-const LS="toeic-routine-v1";
-let S={days:{},notes:[],ai:{},rate:1,plan:{start:null,nodes:{}},xp:{},rv:{},sents:[],smast:0,used:{},words:[],wdel:{}};
-try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&v.days)S=Object.assign(S,v)}catch(e){}
+const GUEST="toeic-routine-v1",DEF=()=>({days:{},notes:[],ai:{},rate:1,plan:{start:null,nodes:{}},xp:{},rv:{},sents:[],smast:0,used:{},words:[],wdel:{}});
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+// signed-in accounts keep their own copy in this browser; guests use GUEST
+let LS=lsGet("toeic-uid")?"toeic-routine-u:"+lsGet("toeic-uid"):GUEST;
+let S=DEF();
+try{const v=JSON.parse(lsGet(LS)||"null");if(v&&v.days)S=Object.assign(S,v)}catch(e){}
 const day=()=>S.days[TODAY]||(S.days[TODAY]={sec:{},v:7});
 let REF=null,saving=false,again=false,st=null;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(st);st=setTimeout(cloudSave,700)}
@@ -1357,7 +1369,7 @@ function bindDic(d){if(!d)return;DIC=d;
     d.onState(({state})=>{if(state==="idle")finishMic()});
     if(active==="sh")renderPanel()}
 async function caps(){
-  if(!window.claude){await new Promise(r=>setTimeout(r,1500));if(!window.claude){bindDic(webDic());return}}
+  if(!window.claude){await new Promise(r=>setTimeout(r,1500));if(!window.claude){bindDic(webDic());fbInit();return}}
   use("tts").then(t=>{if(t)TTS=t});
   use("dictation").then(bindDic);
   use("sample").then(s=>{if(s)SAMPLE=s});
@@ -1372,6 +1384,44 @@ async function caps(){
 $("#ai").addEventListener("click",newSet);
 route();
 renderAll();
+// ---------- Google login (GitHub Pages): each account keeps its own record in Firestore ----------
+const FB={apiKey:"AIzaSyDJp1LIrMCpYHz_6jmAwA9dPHL4qOg1DW0",authDomain:"toeic-routine.firebaseapp.com",projectId:"toeic-routine",storageBucket:"toeic-routine.firebasestorage.app",messagingSenderId:"31587165397",appId:"1:31587165397:web:7231292af968aa28fd6e5c"};
+let FBX=null,USER=null,AUTHBUSY=false;
+function setState(v,key){LS=key;S=Object.assign(DEF(),v&&v.days?v:{});RATE=S.rate||1;SET=todaySet();fresh();active=SECS.find(s=>!day().sec[s.k])?.k||"p5";hidePop();renderAll()}
+function renderAuth(){const el=$("#auth");if(!FBX){el.innerHTML="";return}
+  el.innerHTML=USER?`<span class="av" aria-hidden="true">${esc((USER.name||USER.email||"?").trim().charAt(0).toUpperCase())}</span><span class="who" title="${esc(USER.email||"")}">${esc(USER.name||USER.email||"")}</span><button class="pill" data-auth="out">로그아웃</button>`
+    :`<button class="pill gbtn" data-auth="in" ${AUTHBUSY?"disabled":""} title="로그인하면 기록이 Google 계정에 저장돼요">${AUTHBUSY?"로그인 중…":"로그인"}</button>`}
+async function fbInit(){
+  try{const B="https://www.gstatic.com/firebasejs/10.12.2/";
+    const [ap,A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+    const app=ap.initializeApp(FB),auth=A.getAuth(app),db=F.getFirestore(app);FBX={auth,A};renderAuth();
+    A.onAuthStateChanged(auth,async u=>{
+      if(!u){REF=null;USER=null;if(lsGet("toeic-uid")){lsSet("toeic-uid",null);setState(null,GUEST)}renderAuth();return}
+      const d=F.doc(db,"users",u.uid),key="toeic-routine-u:"+u.uid;
+      const ref={get:async()=>{const s=await F.getDoc(d);return s.exists()?JSON.parse(s.data().s):null},set:v=>F.setDoc(d,{s:JSON.stringify(v),t:Date.now()})};
+      let cloud=null,ok=true;try{cloud=await ref.get()}catch(e){ok=false}
+      let local=null;try{local=JSON.parse(lsGet(key)||"null")}catch(e){}
+      setState(local,key);if(cloud)merge(cloud);
+      // study done before ever signing in on this browser joins the first account once
+      if(!lsGet("toeic-guest-merged")){try{const g=JSON.parse(lsGet(GUEST)||"null");if(g&&g.days)merge(g)}catch(e){}lsSet("toeic-guest-merged",u.uid);lsSet(GUEST,null)}
+      lsSet("toeic-uid",u.uid);USER={name:u.displayName,email:u.email};REF=ok?ref:null;AUTHBUSY=false;
+      SET=todaySet();fresh();save();renderAll();renderAuth();
+      if(!ok)toast("계정 기록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요");
+    });
+  }catch(e){FBX=null;renderAuth()}
+}
+$("#auth").addEventListener("click",async e=>{const b=e.target.closest("[data-auth]");if(!b||!FBX)return;const {auth,A}=FBX;
+  if(b.dataset.auth==="in"){AUTHBUSY=true;renderAuth();
+    try{await A.signInWithPopup(auth,new A.GoogleAuthProvider())}
+    catch(err){const c=err&&err.code||"";
+      if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){try{await A.signInWithRedirect(auth,new A.GoogleAuthProvider());return}catch(x){}}
+      if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")toast("로그인하지 못했어요. 다시 눌러 주세요");
+      AUTHBUSY=false;renderAuth()}
+    return}
+  if(b.dataset.auth==="out"){b.disabled=true;clearTimeout(st);
+    try{if(REF)await REF.set(JSON.parse(JSON.stringify(S)))}catch(x){}
+    const uid=lsGet("toeic-uid");if(uid)lsSet("toeic-routine-u:"+uid,null);
+    await A.signOut(auth);toast("로그아웃했어요. 기록은 계정에 저장돼 있어요")}});
 caps();
 }
 </script>
