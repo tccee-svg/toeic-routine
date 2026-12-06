@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토익 데일리 루틴</title>
+<meta name="description" content="토익 900을 목표로 매일 Part 2~7 문제, 받아쓰기, 쉐도잉, 단어장, 2주 복습 플랜을 하는 루틴 앱">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a2540'/%3E%3Crect x='6' y='17' width='20' height='7' rx='2' fill='%23ffd43b'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='15' text-anchor='middle' fill='%23fff'%3ET%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 모눈노트 + 형광펜. 형광펜은 '끝낸 것'에만 칠한다.
+   색: 모눈종이 #F5F7FA, 모눈선 #E1E7EF, 남색 잉크 #1A2540, 형광펜 #FFD43B, 채점 초록 #2E9C67, 빨간펜 #E0483D(오답 전용)
+   글꼴: 도현(제목·숫자), Gothic A1(본문)
+   그림자: 답안지와 주요 버튼만 스티커처럼 단색 오프셋 그림자 */
+:root{color-scheme:light dark;
+--paper:light-dark(#f5f7fa,#0f1626);--sheet:light-dark(#ffffff,#16203a);--grid:light-dark(#e1e7ef,#24304d);
+--ink:light-dark(#1a2540,#e9eef8);--mute:light-dark(#5a6680,#9aa6bf);--hl:#ffd43b;--hl-soft:light-dark(#fff4c2,#3a3417);
+--ok:light-dark(#2e9c67,#5ad396);--red:light-dark(#e0483d,#ff7a6e);--on-hl:#1a2540;
+--bg:var(--sheet);--line:var(--grid);--soft:var(--hl-soft);--fill:var(--ink);
+--disp:"Do Hyeon","Gothic A1",system-ui,sans-serif;--ui:"Gothic A1",system-ui,sans-serif;
+--r-s:8px;--r-m:12px;--r-l:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--hl)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:0;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 16px}
+small{font-size:.62em;color:var(--mute);font-family:var(--ui);font-weight:500;margin-left:6px}
+
+/* ---------- nav ---------- */
+.top{position:sticky;top:0;z-index:30;background:var(--sheet);border-bottom:2px solid var(--ink)}
+.navin{display:flex;align-items:center;gap:24px;height:60px}
+.brand{font:24px var(--disp);white-space:nowrap;background:linear-gradient(transparent 55%,var(--hl) 55% 90%,transparent 90%);padding:0 2px;color:var(--ink)}
+.tabs{display:flex;gap:4px;margin-right:auto}
+.tabs a{display:flex;align-items:center;gap:8px;padding:0 14px;height:60px;color:var(--mute);text-decoration:none;font-weight:700;white-space:nowrap;position:relative}
+.tabs a svg{width:18px;height:18px;flex:none}
+.tabs a.on{color:var(--ink)}
+.tabs a.on::after{content:"";position:absolute;left:10px;right:10px;bottom:12px;height:10px;background:var(--hl);z-index:-1;border-radius:2px}
+.chips{display:flex;gap:16px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font:20px var(--disp);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip svg{width:18px;height:18px;color:var(--red)}.chip.xp{color:var(--ok)}
+
+/* ---------- hero on grid paper ---------- */
+.hero{padding:48px 0 40px;border-bottom:1px solid var(--grid);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;margin:0}
+.hero h1 span{background:linear-gradient(transparent 58%,var(--hl) 58% 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 4px;color:var(--ink)}
+.date{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--mute)}
+.sub{margin:16px 0 0;max-width:60ch;color:var(--mute);font-size:17px}
+/* 7-day highlighter strip */
+.streak{background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);padding:16px 18px 14px;min-width:300px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week span{display:grid;gap:6px;justify-items:center;font-size:13px;color:var(--mute);font-weight:500}
+.week i{display:block;width:100%;height:30px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.week i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,0%);background:var(--hl)}
+.week span.t{color:var(--ink);font-weight:700}
+.week span.t i{outline:2px solid var(--ink);outline-offset:1px}
+.streak p{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.streak b{font:26px var(--disp);color:var(--ink);margin-right:4px}
+
+/* ---------- today: answer sheet + stage ---------- */
+.today{display:grid;gap:32px;padding-top:32px;padding-bottom:64px}
+.sheet{background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.sh-h{padding:14px 18px;border-bottom:2px solid var(--grid);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.sh-h b{font:20px var(--disp);color:var(--ink);font-weight:400}
+.card{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.opts.long{grid-template-columns:minmax(0,1fr)}
+mark.bl{background:var(--hl);color:var(--on-hl);padding:0 4px;border-radius:4px;font-weight:700;white-space:nowrap}
+.lbox{border:2px solid var(--ink);border-radius:var(--r-m);padding:16px 18px;margin:8px 0 18px;background:var(--paper)}
+.lbox .lh{margin:0 0 10px;font:20px var(--disp)}
+.lbox .lh span{font:14px var(--ui);color:var(--mute);margin-left:10px}
+.script{margin-top:14px;border-top:1px dashed var(--grid);padding-top:12px;font-size:15px;line-height:1.65;max-width:72ch}
+.script p{margin:0 0 6px}.script b{display:inline-block;min-width:3.2em;color:var(--mute);font-weight:700;font-size:13px}
+.col{border:0;border-right:1px solid var(--grid);background:none;padding:16px 8px;display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;
+  grid-template-areas:"lb" "ov" "ds" "sc";transition:background .15s}
+.col:last-child{border-right:0}
+.col:hover{background:var(--paper)}
+.col .lb{grid-area:lb;font-weight:700;font-size:15px}
+.col .ds{grid-area:ds;font-size:13px;color:var(--mute);line-height:1.35;word-break:keep-all}
+.col .sc{grid-area:sc;font:18px var(--disp);min-height:22px;font-variant-numeric:tabular-nums}
+.ov{grid-area:ov;width:40px;height:52px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:20px var(--disp);color:var(--ink);background:var(--sheet);transition:background .3s}
+.col.done .ov{background:var(--hl);color:var(--on-hl)}
+.col.done .ov::before{content:"";width:14px;height:8px;border-left:3px solid var(--on-hl);border-bottom:3px solid var(--on-hl);transform:rotate(-45deg) translate(1px,-2px);grid-area:1/1}
+.col.done .ov{font-size:0}
+.col.on{background:var(--hl-soft)}
+.setbar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px 18px;border-top:2px solid var(--grid)}
+#aimsg{font-size:14px;color:var(--ok);font-weight:700}
+.speed{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:14px;color:var(--mute)}
+.speed span{margin-right:6px}
+.speed button{border:2px solid var(--grid);background:var(--sheet);border-radius:var(--r-s);min-width:48px;min-height:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.speed button.on{border-color:var(--ink);background:var(--hl);color:var(--on-hl)}
+
+/* ---------- buttons ---------- */
+.main{background:var(--ink);color:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-m);padding:12px 26px;min-height:50px;font-weight:700;box-shadow:3px 3px 0 var(--hl);transition:transform .1s,box-shadow .1s}
+.main:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--hl)}
+.main[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.pill{border:2px solid var(--ink);background:var(--sheet);border-radius:var(--r-m);padding:8px 16px;min-height:44px;font-weight:700}
+.pill:hover{background:var(--paper)}
+.pill.red{background:var(--hl);color:var(--on-hl);border-color:var(--ink)}
+.pill.red:hover{background:#ffcb05}
+.pill[disabled]{opacity:.5;cursor:default}
+.ic{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--ink);background:var(--sheet);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.ic:hover{background:var(--hl-soft)}
+.ic svg{width:16px;height:16px}
+.ic.rec{border-color:var(--red);color:var(--red)}.ic.rec.live{background:var(--red);color:#fff}
+
+/* ---------- question panel ---------- */
+.stage{background:var(--sheet);border:1px solid var(--grid);border-radius:var(--r-l);padding:28px clamp(18px,3vw,36px) 32px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.ph h2{font-size:clamp(28px,3.4vw,38px);margin:0}
+.tip{color:var(--mute);margin:8px 0 24px;max-width:64ch}
+.timer{font:24px var(--disp);font-variant-numeric:tabular-nums;white-space:nowrap}.timer.over{color:var(--red)}
+.q{padding:24px 0;border-top:2px dashed var(--grid)}
+.qt{margin:0 0 16px;font-size:17px;line-height:1.65}
+.num{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:var(--r-s);background:var(--ink);color:var(--sheet);font:17px var(--disp);margin-right:10px;vertical-align:1px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--grid);background:var(--sheet);border-radius:var(--r-m);padding:10px 14px;min-height:52px;transition:border-color .12s}
+.opt:hover{border-color:var(--ink)}
+.bub{flex:none;width:24px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.opt.pick{border-color:var(--ink)}
+.opt.pick .bub{background:var(--hl);color:var(--on-hl)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--sheet))}
+.opt.right .bub{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--sheet))}
+.opt.wrong .bub{border-color:var(--red);background:var(--red);color:#fff}
+.opt[disabled]{cursor:default}
+.ex{margin:16px 0 0;padding:14px 16px;background:var(--hl-soft);border-radius:var(--r-m);font-size:15px}
+.ex b{margin-right:6px}
+.passage{background:var(--paper);border-radius:var(--r-m);padding:24px;white-space:pre-line;margin-bottom:8px;max-width:72ch;line-height:1.75;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 28px}
+.passage b{display:block;margin-bottom:8px;font:22px var(--disp);font-weight:400}
+.act{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cnt{font-size:14px;color:var(--mute)}
+textarea{width:100%;font:inherit;font-size:17px;border:2px solid var(--grid);border-radius:var(--r-m);padding:12px 14px;margin-top:16px;background:var(--sheet);color:var(--ink);resize:vertical;min-height:76px}
+textarea:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 4px var(--hl-soft)}
+.diff{margin:16px 0 4px;font-size:18px;line-height:1.9}
+.miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:4px;font-weight:700}
+.acc{font:20px var(--disp);color:var(--ink)}.ko{color:var(--mute);margin:4px 0 0;font-size:15px}
+.sent{font-size:20px;line-height:1.5;font-weight:700;margin:0}.sent.hide{filter:blur(7px);user-select:none}
+.live-t{min-height:26px;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:15px;color:var(--mute);min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.donebox{background:var(--hl-soft);border-radius:var(--r-m);padding:14px 16px;margin-bottom:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+/* ---------- records ---------- */
+.rec{padding:48px 0 64px;border-top:1px solid var(--grid)}
+.rec .wrap{display:grid;gap:48px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;max-width:380px}
+.cal .wd{font-size:13px;color:var(--mute);text-align:center;font-weight:500}
+.d{aspect-ratio:1;border-radius:var(--r-s);border:2px solid var(--grid);display:grid;place-items:center;font-size:14px;color:var(--mute);background:var(--sheet);font-variant-numeric:tabular-nums}
+.d.p{background:linear-gradient(to top,var(--hl) var(--h),var(--sheet) var(--h));color:var(--ink)}
+.d.f{background:var(--hl);border-color:var(--hl);color:var(--on-hl);font-weight:700}
+.d.t{border-color:var(--ink)}
+.bars{margin-top:28px;display:grid;gap:10px;max-width:440px}
+.bar{display:grid;grid-template-columns:80px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--grid);overflow:hidden}.bar i b{display:block;height:100%;background:var(--ink)}
+.bar span:last-child{text-align:right;font:18px var(--disp);font-variant-numeric:tabular-nums}
+.note{padding:16px 0;border-top:2px dashed var(--grid);font-size:15px}
+.note p{margin:0 0 4px}.note .meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.note .x{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px}
+.empty{color:var(--mute)}
+
+/* ---------- review path ---------- */
+.rv{display:grid;gap:40px;padding-top:40px;padding-bottom:64px;align-items:start}
+.path{display:flex;flex-direction:column;align-items:center;gap:20px;padding-bottom:24px}
+.unit{width:100%;background:var(--hl);color:var(--on-hl);border:2px solid var(--ink);border-radius:var(--r-m);padding:14px 18px;margin:8px 0}
+.unit b{display:block;font:22px var(--disp);font-weight:400}.unit span{font-size:14px}
+.unit.w2{background:var(--ink);color:var(--sheet)}
+.node{position:relative;width:72px;height:68px;border-radius:50%;border:2px solid var(--grid);display:grid;place-items:center;font:24px var(--disp);
+ background:var(--sheet);color:var(--mute);box-shadow:0 6px 0 var(--grid);transform:translateX(var(--x));transition:transform .12s}
+.node svg{width:30px;height:30px}
+.node.done{background:var(--hl);border-color:var(--ink);color:var(--on-hl);box-shadow:0 6px 0 var(--ink)}
+.node.cur{margin-top:36px;background:var(--ink);border-color:var(--ink);color:var(--sheet);box-shadow:0 6px 0 var(--hl)}
+.node.chest{border-radius:20px}
+.node.sel{outline:3px dashed var(--ink);outline-offset:6px}
+.node:active{transform:translateX(var(--x)) translateY(4px)}
+.bubble{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:var(--hl);color:var(--on-hl);border:2px solid var(--ink);border-radius:var(--r-s);padding:3px 10px;font:700 13px var(--ui);white-space:nowrap;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-5px)}}
+.mcard{background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);box-shadow:5px 5px 0 var(--ink);padding:24px;margin-bottom:40px}
+.mcard .date{margin:0}
+.mcard h3{margin:4px 0 8px;font-size:36px;line-height:1.1}
+.ml{list-style:none;padding:0;margin:20px 0 0;display:grid}
+.ml li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:2px dashed var(--grid);flex-wrap:wrap}
+.ml li>span:nth-child(2){flex:1 1 200px}
+.ck{flex:none;width:28px;height:28px;border-radius:var(--r-s);border:2px solid var(--ink);display:grid;place-items:center;background:var(--sheet)}
+.ml li.ok .ck{background:var(--hl);color:var(--on-hl)}.ck svg{width:16px;height:16px}
+.ml li.ok .mt{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--hl);text-decoration-thickness:6px}
+.ml .pg{font:18px var(--disp);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pbar{height:14px;border-radius:7px;background:var(--grid);overflow:hidden;margin-top:20px;border:2px solid var(--ink)}.pbar b{display:block;height:100%;background:var(--hl);transition:width .4s}
+.drills{display:grid;gap:10px}
+.dbtn{display:grid;gap:2px;text-align:left;border:2px solid var(--grid);border-radius:var(--r-m);background:var(--sheet);padding:14px 18px;min-height:64px}
+.dbtn:hover{border-color:var(--ink);background:var(--hl-soft)}
+.dbtn b{font:22px var(--disp);font-weight:400}.dbtn span{font-size:14px;color:var(--mute)}
+.dbtn[disabled]{opacity:.5;cursor:default}.dbtn[disabled]:hover{border-color:var(--grid);background:var(--sheet)}
+.drill{background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);padding:24px;margin-top:24px}
+.drill h3{font-size:30px;margin:0 0 6px}
+.dtop{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:16px;font-size:14px;color:var(--mute);font-weight:700}
+
+/* ---------- toast + celebration ---------- */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 40px));background:var(--ink);color:var(--sheet);border-radius:var(--r-m);padding:12px 20px;font-weight:700;z-index:60;transition:transform .3s,visibility .3s;max-width:calc(100vw - 32px);visibility:hidden;box-shadow:3px 3px 0 var(--hl)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.cele{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 75%,transparent);overflow:hidden}
+.cele .box{background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);box-shadow:6px 6px 0 var(--hl);padding:32px;text-align:center;width:min(380px,calc(100vw - 32px));position:relative;z-index:2}
+.cele .big{width:96px;height:96px;margin:0 auto 16px;border-radius:50%;background:var(--hl);color:var(--on-hl);border:2px solid var(--ink);display:grid;place-items:center}.cele .big svg{width:48px;height:48px}
+.cele h3{margin:0 0 8px;font-size:38px}.cele p{margin:0 0 24px;color:var(--mute)}
+.conf{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* ---------- dashboard ---------- */
+.hero.dash h1{font-size:clamp(30px,4.6vw,52px);line-height:1.12}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:32px;background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-l);box-shadow:5px 5px 0 var(--ink);overflow:hidden}
+.kpi{padding:16px 20px;border-left:2px dashed var(--grid)}
+.kpi:first-child{border-left:0}
+.kpi span{font-size:14px;color:var(--mute);font-weight:700}
+.kpi b{display:block;font:clamp(32px,4vw,46px)/1.1 var(--disp);font-variant-numeric:tabular-nums;margin:4px 0}
+.kpi small{font-size:13px;margin:0}
+.dgrid{display:grid;gap:24px;padding-top:40px;padding-bottom:64px}
+.block,.b-side>div{background:var(--sheet);border:1px solid var(--grid);border-radius:var(--r-l);padding:22px 24px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:16px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.xpb{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:160px}
+.xpb div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.xpb i{display:block;width:100%;background:var(--hl);border:2px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;min-height:3px}
+.xpb div.t span{color:var(--ink);font-weight:700}
+.ring{display:grid;place-items:center;position:relative;width:184px;height:184px;margin:8px auto 0}
+.ring svg{position:absolute;inset:0}.ring b{font:48px/1 var(--disp)}.ring span{font-size:14px;color:var(--mute)}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:300px}.dots i{aspect-ratio:1;border-radius:6px;border:2px solid var(--grid);background:var(--sheet)}.dots i.f{background:var(--hl);border-color:var(--ink)}
+.b-side{display:grid;gap:24px;align-content:start}
+
+footer{padding:24px 0 40px;font-size:13px;color:var(--mute);text-align:center}
+
+/* =============== TABLET ≥600 =============== */
+@media(min-width:600px){
+  .rec .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b-trend,.b-xp{grid-column:1/-1}
+}
+@media(min-width:768px){
+  .rv{grid-template-columns:300px minmax(0,1fr)}
+  .mis{position:sticky;top:84px}
+}
+/* =============== LAPTOP ≥1080 =============== */
+@media(min-width:1080px){
+  .today{grid-template-columns:330px minmax(0,1fr);gap:40px;align-items:start;padding-top:40px}
+  .side{position:sticky;top:84px}
+  .card{grid-template-columns:minmax(0,1fr)}
+  .col{border-right:0;border-bottom:1px solid var(--grid);padding:14px 18px;text-align:left;justify-items:start;align-items:center;column-gap:16px;row-gap:0;
+    grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"ov lb sc" "ov ds sc"}
+  .col:last-child{border-bottom:0}
+  .col .lb{font-size:17px}
+  #ai{width:100%}
+  .speed{margin-left:0}
+  .rv{grid-template-columns:380px minmax(0,1fr);gap:64px}
+  .dgrid{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .b-trend{grid-column:span 8}.b-ring{grid-column:span 4}.b-xp{grid-column:span 8}.b-side{grid-column:span 4}
+}
+/* =============== PHONE <600 =============== */
+@media(max-width:599px){
+  body{padding-bottom:76px}
+  .navin{height:54px;gap:12px}
+  .chips{margin-left:auto;gap:14px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;gap:0;background:var(--sheet);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+  .tabs a{flex-direction:column;justify-content:center;gap:2px;height:64px;padding:0;font-size:13px}
+  .tabs a svg{width:22px;height:22px}
+  .tabs a.on::after{left:22%;right:22%;top:6px;bottom:auto;height:44px;border-radius:var(--r-m)}
+  .toast{bottom:88px}
+  .hero{padding:28px 0 28px}
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:24px}
+  .streak{min-width:0}
+  .today{padding-top:24px;gap:28px}
+  .sheet{box-shadow:4px 4px 0 var(--ink)}
+  .card{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .col{padding:12px 4px;gap:6px;border-bottom:1px solid var(--grid)}.col:nth-child(4n){border-right:0}.col:nth-child(n+5){border-bottom:0}.col .ds{display:none}.col .lb{font-size:13px}
+  .ov{width:34px;height:44px;font-size:17px}
+  #ai{flex:1 1 100%}
+  .speed{margin-left:0}
+  .stage{padding:20px 16px 24px;border-radius:var(--r-m)}
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .passage{padding:16px}
+  .rv{padding-top:24px;gap:32px}.mis{order:-1}
+  .mcard{padding:20px}.mcard h3{font-size:30px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(3){border-left:0}
+  .kpi:nth-child(n+3){border-top:2px dashed var(--grid)}
+  .dgrid{padding-top:28px;gap:20px}
+  .block,.b-side>div{padding:18px 16px}
+  .xpb{gap:3px;height:130px}.xpb div span{font-size:11px}
+}
+/* ---------- word popup + word book ---------- */
+.wpop{position:absolute;z-index:70;width:min(330px,calc(100vw - 24px));background:var(--sheet);border:2px solid var(--ink);border-radius:var(--r-m);box-shadow:4px 4px 0 var(--ink);padding:14px 16px 16px}
+.wpop[hidden]{display:none}
+.wpop .ww{font:26px/1.15 var(--disp);margin:0 40px 2px 0;overflow-wrap:anywhere}
+.wpop .wp{margin:0 0 8px;color:var(--mute);font-size:13px;min-height:1.2em}
+.wpop .wx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--mute);border-radius:var(--r-s)}
+.wpop .wx:hover{background:var(--paper)}
+.win{width:100%;font:inherit;font-size:16px;border:2px solid var(--grid);border-radius:var(--r-s);padding:9px 12px;background:var(--sheet);color:var(--ink);min-height:44px}
+.win:focus{border-color:var(--ink);outline:0}
+.wpop .wact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.wpop .main{padding:8px 16px;min-height:44px;font-size:15px}
+.wpop .main[disabled]{background:var(--hl-soft);color:var(--ink);box-shadow:none;cursor:default}
+.dlinks{display:flex;gap:6px;flex-wrap:wrap}
+.dlink{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:2px solid var(--grid);border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.dlink:hover{border-color:var(--ink)}
+.dlink.nv::before{content:"N";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:4px;background:#03c75a;color:#fff;font-size:11px;font-weight:800}
+.dlink.gg::before{content:"G";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;border:2px solid #4285f4;color:#4285f4;font-size:10px;font-weight:800}
+.wb{display:grid;gap:32px;padding-top:40px;padding-bottom:64px}
+.fc{padding:24px}
+.fc .fw{font:clamp(36px,6vw,54px)/1.05 var(--disp);margin:6px 0 10px;overflow-wrap:anywhere}
+.fc .fctx{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.fc .fm{font-size:19px;font-weight:700;margin:0 0 4px}
+.fc .fhint{color:var(--mute);font-size:14px;margin:0}
+.fc .row{margin-top:18px}
+.wadd{display:flex;gap:8px;margin-bottom:16px}
+.wadd .win{flex:1}
+.wtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.wtool .win{flex:1 1 180px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:var(--r-m);overflow:hidden}
+.seg button{border:0;background:var(--sheet);padding:8px 12px;min-height:40px;font-weight:700;font-size:14px;white-space:nowrap}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--hl);color:var(--on-hl)}
+.wrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:2px dashed var(--grid)}
+.wrow .w1{font:22px/1.15 var(--disp);overflow-wrap:anywhere}
+.wrow .w1 small{display:block;margin:2px 0 0;font-size:12px}
+.wrow .wctx{grid-column:2/4;margin:0;color:var(--mute);font-size:14px}
+.wrow .wr{display:flex;gap:6px;align-items:center}
+.wrow .del{border:0;background:none;color:var(--mute);min-height:40px;padding:0 8px;font-weight:700;font-size:14px;border-radius:var(--r-s)}
+.wrow .del:hover{color:var(--red);background:var(--paper)}
+.wrow.m .w1{color:var(--mute)}
+.wrow .badge{font-size:12px;font-weight:700;color:var(--ok)}
+@media(min-width:1080px){.wb{grid-template-columns:380px minmax(0,1fr);align-items:start}.wb .fcw{position:sticky;top:84px}}
+@media(max-width:599px){
+  .wpop{position:fixed;left:12px!important;right:12px;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom));width:auto}
+  .wb{padding-top:24px;padding-bottom:96px}
+  .wrow{grid-template-columns:minmax(0,1fr)}
+  .wrow .wctx{grid-column:auto}
+  .wrow .wr{justify-content:space-between;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.bubble,.conf{animation:none}.toast,.pbar b,.ov,.main{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap navin">
+  <span class="brand">TOEIC 900</span>
+  <div class="tabs">
+    <a href="#today" data-v="today"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7l1.6 1.6L12 5.4M7 12.5h6M7 15h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>오늘 루틴</a>
+    <a href="#review" data-v="review"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6" cy="15" r="2.4" fill="currentColor"/><circle cx="14" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="4.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.9 13.7l4.1-2.4M12.2 8.5L8.9 5.9" stroke="currentColor" stroke-width="1.6"/></svg>복습 플랜</a>
+    <a href="#words" data-v="words"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h9.5a2 2 0 012 2v11H6a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 14.5a2 2 0 012-2h9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 7h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>단어장</a>
+    <a href="#dashboard" data-v="dashboard"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 17h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4.6" y="10" width="2.8" height="5.6" rx="1" fill="currentColor"/><rect x="8.6" y="6" width="2.8" height="9.6" rx="1" fill="currentColor"/><rect x="12.6" y="3" width="2.8" height="12.6" rx="1" fill="currentColor"/></svg>대시보드</a>
+  </div>
+</div>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="wpop" id="wpop" role="dialog" aria-label="단어 저장" hidden></div>
+
+<div id="v-today" class="view">
+<header class="hero"><div class="wrap">
+  <div><p class="date" id="date"></p><h1><span>오늘의 토익 루틴</span></h1>
+  <p class="sub">지금은 LC 400, RC 300. 일곱 칸을 모두 끝내면 오늘 루틴 완료예요. 모르는 단어는 드래그하면 단어장에 넣을 수 있어요.</p></div>
+  <div class="streak" aria-label="최근 7일 기록"><div class="week" id="week"></div><p><b id="streak">0</b>일 연속 완료</p></div>
+</div></header>
+<div class="wrap today">
+  <aside class="side">
+    <div class="sheet">
+      <div class="sh-h" id="setlabel"></div>
+      <div class="card" id="card" role="tablist" aria-label="오늘의 섹션"></div>
+      <div class="setbar">
+        <button class="pill red" id="ai" hidden>새 문제 세트 받기</button>
+        <span id="aimsg"></span>
+        <div class="speed" role="group" aria-label="듣기 속도"><span>듣기 속도</span>
+          <button data-r="0.8">0.8</button><button data-r="1">1.0</button><button data-r="1.2">1.2</button></div>
+      </div>
+    </div>
+  </aside>
+  <section class="stage"><div id="panel" aria-live="polite"></div></section>
+</div>
+<section class="rec"><div class="wrap">
+  <div><h2>최근 4주 기록</h2><div class="cal" id="cal"></div><div class="bars" id="bars"></div></div>
+  <div><h2>오답노트</h2><div id="notes"></div></div>
+</div></section>
+</div>
+
+<div id="v-review" class="view" hidden>
+<header class="hero"><div class="wrap"><div>
+  <p class="date">2주 복습 플랜</p><h1 id="rtitle"><span>틀린 건 다시, 맞힌 건 더 단단하게</span></h1>
+  <p class="sub" id="rsub"></p>
+</div></div></header>
+<div class="wrap rv">
+  <div class="path" id="path"></div>
+  <aside class="mis" id="mis"></aside>
+</div>
+</div>
+
+<div id="v-words" class="view" hidden>
+<header class="hero"><div class="wrap"><div>
+  <p class="date">단어장</p><h1><span>모르는 단어는 여기로</span></h1>
+  <p class="sub" id="wsub"></p>
+</div></div></header>
+<div class="wrap wb">
+  <div class="fcw"><h2>오늘 외울 단어</h2><div class="sheet fc" id="fc"></div></div>
+  <div>
+    <h2>저장한 단어</h2>
+    <form class="wadd" id="wadd"><input class="win" id="wnew" placeholder="영어 단어 직접 추가" autocomplete="off" spellcheck="false" aria-label="추가할 영어 단어"><button class="pill">추가</button></form>
+    <div class="wtool"><input class="win" id="wq" type="search" placeholder="단어나 뜻 검색" aria-label="단어장 검색"><div class="seg" id="wseg" role="group" aria-label="보기"></div></div>
+    <div id="wlist"></div>
+  </div>
+</div>
+</div>
+<div id="v-dashboard" class="view" hidden>
+<header class="hero dash"><div class="wrap">
+  <div><p class="date">최근 14일 대시보드</p><h1 id="dtitle"></h1><p class="sub" id="dsub"></p></div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+<div class="wrap dgrid">
+  <div class="block b-trend"><h2>파트별 정확도</h2><div class="fig"><svg id="trend" role="img" aria-label="최근 14일 파트별 정확도"></svg></div><div class="leg" id="leg"></div></div>
+  <div class="block b-ring"><h2>오늘 목표</h2><div class="ring" id="ring"></div></div>
+  <div class="block b-xp"><h2>일별 XP</h2><div class="xpb" id="xpb"></div></div>
+  <div class="b-side">
+    <div><h2>복습 플랜</h2><div class="dots" id="pdots"></div><p class="cnt" id="pnext"></p></div>
+    <div><h2>남은 오답</h2><div class="bars" id="wbars" style="margin-top:0"></div></div>
+  </div>
+</div>
+</div>
+<footer><div class="wrap">문제는 모두 연습용으로 새로 쓴 토익 형식 예문이에요. 기록은 자동으로 저장돼요.</div></footer>
+
+<script>
+{
+// ---------- built-in bank (original items; correct answer index a) ----------
+const P5=[
+{q:"The marketing team will ------- the results of the customer survey at Friday's meeting.",o:["present","presence","presented","presentation"],a:0,ex:"조동사 will 뒤에는 동사원형이 옵니다."},
+{q:"Ms. Tanaka has worked ------- at the Osaka branch for over ten years.",o:["success","successful","successfully","succeed"],a:2,ex:"자동사 worked를 꾸미는 자리이므로 부사가 필요합니다."},
+{q:"All employees must submit their expense reports ------- the end of the month.",o:["by","until","within","since"],a:0,ex:"제출처럼 한 번에 끝나는 동작의 기한은 by. until은 상태가 계속될 때 씁니다."},
+{q:"The new software allows staff to track shipments more ------- than before.",o:["efficient","efficiently","efficiency","efficiencies"],a:1,ex:"동사 track을 꾸미는 비교급 부사 자리입니다."},
+{q:"------- the heavy rain, the outdoor concert proceeded as scheduled.",o:["Although","Despite","Because","However"],a:1,ex:"뒤에 명사구(the heavy rain)만 있으므로 전치사 Despite. Although는 절이 옵니다."},
+{q:"The contract ------- by both parties last Tuesday.",o:["signed","was signed","has signed","is signing"],a:1,ex:"계약서는 '서명되는' 대상(수동), last Tuesday는 과거 시제 단서입니다."},
+{q:"Applicants ------- résumés are received after June 30 will not be considered.",o:["who","whose","which","whom"],a:1,ex:"뒤에 관사 없는 명사(résumés)가 바로 오면 소유격 관계대명사 whose."},
+{q:"Please contact Mr. Ruiz, ------- is responsible for scheduling interviews.",o:["who","which","whose","what"],a:0,ex:"사람 선행사 + 동사(is)가 바로 이어지므로 주격 who."},
+{q:"Due to a scheduling conflict, the workshop has been ------- until next Thursday.",o:["postponed","reminded","attended","delivered"],a:0,ex:"until next Thursday(다음 목요일까지)와 어울리는 것은 '연기되다'."},
+{q:"Sales of the new tablet have risen ------- since its launch in March.",o:["steady","steadily","steadiness","steadied"],a:1,ex:"자동사 risen 뒤에서 동사를 꾸미는 부사."},
+{q:"The board of directors ------- the proposal by the time the CEO returns next week.",o:["will have reviewed","reviewed","has reviewed","reviews"],a:0,ex:"by the time + 현재시제(미래 의미)는 미래완료와 짝을 이룹니다."},
+{q:"The ------- of an order must be requested within 24 hours of purchase.",o:["cancel","cancellation","canceled","cancels"],a:1,ex:"관사 The와 전치사 of 사이는 명사 자리입니다."},
+{q:"Neither the manager ------- her assistant was available to answer questions.",o:["or","nor","and","but"],a:1,ex:"neither A nor B 짝꿍 표현."},
+{q:"The quarterly report was ------- detailed that it took two hours to review.",o:["so","such","very","too"],a:0,ex:"so + 형용사 + that절: 너무 ~해서 …하다. such는 뒤에 명사(구)가 옵니다."},
+{q:"Mr. Kim requested that all meeting materials ------- distributed in advance.",o:["be","are","were","being"],a:0,ex:"요청·제안(request, suggest) 뒤 that절에는 (should) + 동사원형."},
+{q:"Of the three candidates, Ms. Patel is the ------- qualified for the position.",o:["more","most","much","many"],a:1,ex:"셋 이상 중 최고 → the most. Of the three가 단서."},
+{q:"The company is seeking an ------- accountant with at least five years of experience.",o:["experience","experienced","experiencing","experiences"],a:1,ex:"명사 accountant를 꾸미는 형용사 '경력 있는' = experienced."},
+{q:"Visitors are reminded to keep their identification badges ------- at all times.",o:["visible","visibly","visibility","vision"],a:0,ex:"keep + 목적어 + 형용사(목적격 보어) 구조."},
+{q:"------- you need further assistance, please call our help desk.",o:["Should","Would","Could","Unless"],a:0,ex:"If you should need의 도치 = Should you need. 토익 단골."},
+{q:"The renovation of the lobby is expected to be completed ------- the next two weeks.",o:["within","while","among","beside"],a:0,ex:"within + 기간: ~이내에. while은 접속사라 명사구 앞에 못 옵니다."},
+{q:"The new travel policy will take ------- on January 1.",o:["effect","affect","effective","effectively"],a:0,ex:"take effect: 효력이 발생하다(관용 표현)."},
+{q:"Employees who wish to attend the seminar should register -------.",o:["advance","in advance","advanced","advancement"],a:1,ex:"동사 register를 꾸미는 부사구 in advance(미리)."},
+{q:"The finance department carefully ------- all expenses before approving reimbursement.",o:["reviews","review","reviewing","to review"],a:0,ex:"주어가 단수(department)이고 동사 자리이므로 reviews."},
+{q:"The number of participants ------- increased significantly this year.",o:["has","have","having","to have"],a:0,ex:"the number of(~의 수)는 단수 취급. a number of는 복수."},
+{q:"Our customer service representatives are ------- available to answer your questions.",o:["readily","ready","readiness","readied"],a:0,ex:"형용사 available을 꾸미는 부사 readily(언제든)."},
+{q:"Ms. Lopez will lead the training session ------- Mr. Grant is on vacation.",o:["while","during","for","despite"],a:0,ex:"뒤에 절(주어+동사)이 오므로 접속사 while. during은 전치사."},
+{q:"The CEO thanked the staff for ------- hard work throughout the year.",o:["their","them","they","themselves"],a:0,ex:"명사 work 앞은 소유격 자리."},
+{q:"The package should arrive ------- three to five business days.",o:["in","at","on","by"],a:0,ex:"in + 기간: ~ 후에(걸려서). 배송 기간 표현에 자주 나옵니다."},
+{q:"Ms. Chen completed the entire analysis by -------.",o:["herself","her","hers","she"],a:0,ex:"by oneself: 혼자서, 스스로."},
+{q:"The museum's new exhibit has attracted a ------- number of visitors.",o:["record","recording","recorded","recorder"],a:0,ex:"a record number of: 기록적인 수의. record가 명사지만 형용사처럼 쓰입니다."},
+{q:"Please review the attached document and let me know if any ------- are needed.",o:["revisions","revise","revised","revising"],a:0,ex:"any 뒤 주어 자리, 복수 동사 are → 복수 명사 revisions."},
+{q:"The hotel offers a free shuttle service to guests ------- stay more than three nights.",o:["who","they","those","whom"],a:0,ex:"guests를 꾸미며 뒤에 동사(stay)가 바로 오므로 주격 관계대명사 who."},
+{q:"The new employee handbook will be ------- to all staff members by e-mail.",o:["distributed","distributing","distribute","distribution"],a:0,ex:"be동사 뒤에서 '배포되다'라는 수동 의미이므로 과거분사."},
+{q:"Mr. Okafor is ------- for coordinating the company's annual charity event.",o:["responsible","responsibly","responsibility","responsibilities"],a:0,ex:"be responsible for: ~을 책임지다. be동사 뒤 형용사 자리."},
+{q:"------- the store opened at 9 A.M., a long line of customers had already formed outside.",o:["By the time","In order to","Even","Due to"],a:0,ex:"뒤에 절이 오고 과거완료(had formed)와 짝을 이루는 접속사 By the time."},
+{q:"Ms. Rivera's presentation was so ------- that several clients asked for a copy of her slides.",o:["impressive","impressively","impress","impression"],a:0,ex:"so + 형용사 + that 구문. be동사 뒤 보어 자리라 형용사."},
+{q:"The marketing budget for next year has not been approved -------.",o:["yet","already","still","soon"],a:0,ex:"부정문 현재완료 끝에는 yet(아직). already는 주로 긍정문."},
+{q:"Please keep your receipt ------- you need to return or exchange the item.",o:["in case","so that","as if","even though"],a:0,ex:"in case: ~할 경우에 대비해서. 영수증을 보관하는 이유와 맞습니다."},
+{q:"Each department manager ------- a monthly report to the vice president.",o:["submits","submit","submitting","to submit"],a:0,ex:"Each + 단수 명사는 단수 동사. 문장에 동사가 없으므로 submits."},
+{q:"The conference room on the fifth floor is ------- for the entire afternoon.",o:["reserved","reserving","reserve","reservation"],a:0,ex:"회의실은 '예약되는' 대상이므로 수동의 과거분사 reserved."},
+{q:"Our technicians are trained to respond ------- to any equipment failure.",o:["prompt","promptly","promptness","prompted"],a:1,ex:"자동사 respond를 꾸미는 부사 promptly(신속하게)."},
+{q:"The company plans to hire twenty new employees ------- the end of the year.",o:["by","at","on","since"],a:0,ex:"기한(~까지 완료)은 by. 연말까지 채용을 마친다는 의미."},
+{q:"Ms. Lee has been working on the merger proposal ------- last Monday.",o:["since","for","during","from"],a:0,ex:"현재완료진행 + since + 과거 시점. for는 기간(for two weeks)과 씁니다."},
+{q:"------- interested in the volunteer program should contact the community relations office.",o:["Anyone","Whoever","Each","Every"],a:0,ex:"Anyone (who is) interested: 관심 있는 사람은 누구나. Whoever 뒤에는 동사가 필요합니다."},
+{q:"The shipment was delayed because of a ------- in the warehouse's inventory system.",o:["malfunction","malfunctioned","malfunctioning","malfunctions"],a:0,ex:"관사 a 뒤, 전치사 in 앞은 단수 명사 자리."},
+{q:"Visitors must sign in at the front desk ------- entering the laboratory.",o:["before","until","unless","whereas"],a:0,ex:"before + 동명사(-ing). until, unless, whereas는 이 구조와 의미가 맞지 않습니다."},
+{q:"The finance team found the new accounting software ------- to use.",o:["easy","easily","ease","easier"],a:0,ex:"find + 목적어 + 형용사(목적격 보어). '사용하기 쉽다고 생각했다'."},
+{q:"Ms. Grant will review the applications and select the most ------- candidates for interviews.",o:["qualified","qualifying","qualify","qualification"],a:0,ex:"the most + 형용사 + 명사. '자격을 갖춘'은 qualified."},
+{q:"The museum will remain open ------- the renovation of its east wing.",o:["throughout","although","whereas","because"],a:0,ex:"뒤에 명사구만 있으므로 전치사 throughout(~하는 내내)."},
+{q:"If the weather ------- clear tomorrow, the outdoor reception will be held in the garden.",o:["stays","stayed","will stay","staying"],a:0,ex:"조건의 if절은 미래 의미라도 현재시제를 씁니다."},
+{q:"The sales team exceeded its quarterly target by ------- 15 percent.",o:["approximately","approximate","approximation","approximated"],a:0,ex:"숫자(15 percent) 앞에서 '약'을 뜻하는 부사 approximately."},
+{q:"Mr. Davis asked his assistant to ------- the meeting with the suppliers for Thursday.",o:["reschedule","reply","refer","respond"],a:0,ex:"회의를 목요일로 '일정 변경하다' = reschedule. 나머지는 목적어 바로 앞에 쓰기 어렵습니다."},
+{q:"The company's profits increased ------- after it launched its online store.",o:["significantly","significant","significance","signify"],a:0,ex:"자동사 increased를 꾸미는 부사."},
+{q:"------- of the applicants has the required certification for the position.",o:["None","Nobody","Nothing","No"],a:0,ex:"None of + 복수 명사: ~중 아무도. Nobody, Nothing은 of와 잘 쓰지 않습니다."},
+{q:"The training manual explains ------- to operate the new packaging machine.",o:["how","what","which","why"],a:0,ex:"how to + 동사원형: ~하는 방법. operate의 목적어가 이미 있으므로 what은 불가."},
+{q:"Ms. Yoon is one of the most ------- designers in our department.",o:["creative","creatively","creativity","create"],a:0,ex:"명사 designers를 꾸미는 형용사 자리."},
+{q:"All flights to Chicago have been canceled ------- to severe weather conditions.",o:["due","because","since","despite"],a:0,ex:"due to + 명사: ~때문에. because는 because of로 써야 합니다."},
+{q:"The parking garage will be closed ------- maintenance work is being carried out.",o:["while","during","for","throughout"],a:0,ex:"뒤에 절(주어+동사)이 오므로 접속사 while."},
+{q:"Mr. Tanaka was ------- promoted to regional sales director.",o:["recently","recent","recency","more recent"],a:0,ex:"be동사와 과거분사 사이에서 동사를 꾸미는 부사."},
+{q:"It is essential that every participant ------- the safety guidelines before the tour.",o:["read","reads","reading","has read"],a:0,ex:"It is essential that + 주어 + (should) 동사원형."},
+{q:"The hotel's restaurant offers a wide ------- of local and international dishes.",o:["variety","various","vary","variously"],a:0,ex:"a wide variety of: 매우 다양한. 관사와 형용사 뒤 명사 자리."},
+{q:"Applications will not be accepted ------- the deadline of May 31.",o:["after","later","afterward","then"],a:0,ex:"명사(the deadline) 앞은 전치사 after. later, afterward는 부사."},
+{q:"Ms. Chen's proposal was selected because it was the ------- expensive of the three options.",o:["least","less","little","lesser"],a:0,ex:"셋 중 가장 덜 비싼 → the least + 형용사."},
+{q:"The newly ------- branch in Busan will serve customers in the southern region.",o:["opened","opening","opens","open"],a:0,ex:"newly + 과거분사 + 명사: 새로 문을 연 지점."},
+{q:"Employees are encouraged to take ------- of the free language courses offered by the company.",o:["advantage","advantageous","advantageously","advantages"],a:0,ex:"take advantage of: ~을 활용하다(관용 표현)."},
+{q:"The report must be submitted no ------- than 5 P.M. on Friday.",o:["later","late","latest","lately"],a:0,ex:"no later than: 늦어도 ~까지. 토익 빈출 표현."},
+{q:"The company will ------- its headquarters to a larger building next spring.",o:["relocate","relocation","relocating","relocated"],a:0,ex:"조동사 will 뒤 동사원형."},
+{q:"Mr. Hassan has extensive experience in project management, ------- makes him an ideal candidate.",o:["which","what","that","who"],a:0,ex:"콤마 뒤 앞 절 전체를 받는 계속적 용법 which. that은 콤마 뒤에 못 씁니다."},
+{q:"The survey results were ------- than the marketing team had anticipated.",o:["better","good","best","well"],a:0,ex:"than이 있으므로 비교급 better."},
+{q:"Customers can choose ------- standard shipping or express delivery at checkout.",o:["either","both","neither","whether"],a:0,ex:"either A or B: A나 B 중 하나."},
+{q:"The printer on the third floor is currently ------- repair.",o:["under","in","on","at"],a:0,ex:"under repair: 수리 중(관용 표현). under construction도 함께 알아두세요."},
+{q:"The design team worked ------- to meet the client's tight deadline.",o:["diligently","diligent","diligence","more diligent"],a:0,ex:"자동사 worked를 꾸미는 부사."},
+{q:"The seminar is designed for managers ------- want to improve their leadership skills.",o:["who","whose","whom","which"],a:0,ex:"사람 선행사 + 동사(want)가 바로 이어지므로 주격 who."},
+{q:"Before signing the lease, please read the terms and conditions -------.",o:["carefully","careful","care","caring"],a:0,ex:"동사 read를 꾸미는 부사. 문장 끝에 와도 부사 자리입니다."},
+{q:"The new product line will be launched ------- in Europe and Asia.",o:["simultaneously","simultaneous","simultaneity","simulate"],a:0,ex:"수동태 동사(be launched)를 꾸미는 부사."},
+{q:"Mr. Kim's flight arrived two hours later than -------.",o:["scheduled","schedule","scheduling","schedules"],a:0,ex:"than scheduled: 예정보다. than expected와 같은 구조."},
+{q:"The store offers free gift wrapping for all purchases ------- $50.",o:["over","along","across","through"],a:0,ex:"over + 금액: ~을 넘는. 금액 앞에 쓰는 전치사."},
+{q:"Neither of the proposed locations ------- enough space for the new warehouse.",o:["offers","offer","offering","to offer"],a:0,ex:"Neither of + 복수 명사는 단수 취급. 동사 자리이므로 offers."},
+{q:"Our goal is to provide ------- service to every customer.",o:["exceptional","exceptionally","exception","except"],a:0,ex:"명사 service를 꾸미는 형용사."},
+{q:"The quarterly meeting has been moved ------- the main auditorium to Conference Room B.",o:["from","of","by","with"],a:0,ex:"from A to B: A에서 B로."}
+];
+const P7=[
+{title:"Email",text:"To: All staff\nFrom: Grace Holloway, Facilities Manager\nSubject: Office relocation\n\nAs announced last month, our Denver office will move to 410 Larkin Street on May 12. Movers will pack shared equipment on May 10, but employees are responsible for packing the items in their own desks. Boxes and labels can be picked up from the reception desk starting May 3.\n\nPlease note that the new building has limited parking. Staff who drive to work should apply for a parking permit through the HR portal by May 5. The office will be closed on May 11, and normal operations will resume at the new location on May 12.",
+qs:[{q:"What is the purpose of the email?",o:["To provide details about a move","To announce a new branch opening","To request volunteers for an event","To introduce a new manager"],a:0,ex:"첫 문장 'our Denver office will move'가 근거. 목적 문제는 첫 단락에서 찾습니다."},
+{q:"What should some employees do by May 5?",o:["Apply for a parking permit","Pack shared equipment","Pick up boxes","Visit the new building"],a:0,ex:"'apply for a parking permit ... by May 5'. 날짜 키워드로 근거를 찾으세요."},
+{q:"What is indicated about May 11?",o:["The office will be closed.","Movers will arrive.","Boxes will be distributed.","Parking permits will be issued."],a:0,ex:"'The office will be closed on May 11'. indicated 문제는 보기와 지문을 하나씩 대조합니다."}]},
+{title:"Advertisement",text:"Brightline Fitness — Now open in Westfield!\n\nCelebrate our grand opening with a special offer: sign up for a 12-month membership before August 31 and receive your first month free. Members enjoy 24-hour access to the gym, unlimited group classes, and one free session with a personal trainer. Our facility also features a heated indoor pool and free parking.\n\nStudents with a valid ID receive an additional 15% discount on all membership plans. Visit our front desk or register on our Web site.",
+qs:[{q:"What is being advertised?",o:["A new fitness center","A sports competition","Swimming lessons","A parking facility"],a:0,ex:"제목 'Brightline Fitness — Now open'. 광고 대상은 제목·첫 줄에 있습니다."},
+{q:"What will people who sign up before August 31 receive?",o:["A free month of membership","A free parking pass","A discount on equipment","A private pool session"],a:0,ex:"'receive your first month free' → 보기에서는 a free month로 바꿔 말했습니다(패러프레이징)."},
+{q:"Who is eligible for an additional discount?",o:["Students","Senior citizens","Personal trainers","Westfield residents"],a:0,ex:"'Students with a valid ID receive an additional 15% discount'."}]},
+{title:"Text message chain",text:"Daniel Ortiz [9:12 A.M.]: Hi Mina, the printer in conference room B isn't working again. The client presentation starts at 10.\nMina Seo [9:14 A.M.]: I'll call the technician, but he probably can't come before noon.\nDaniel Ortiz [9:15 A.M.]: That's too late. I need 15 copies of the handout.\nMina Seo [9:16 A.M.]: The copier on the third floor is working fine. I can print them there and bring them down.\nDaniel Ortiz [9:17 A.M.]: That would be great. I'll email you the file right now.",
+qs:[{q:"What problem does Mr. Ortiz mention?",o:["A printer is not working.","A presentation was canceled.","A client is running late.","A file was deleted."],a:0,ex:"9:12 메시지 'the printer ... isn't working'."},
+{q:"At 9:15 A.M., what does Mr. Ortiz mean when he writes, \"That's too late\"?",o:["He cannot wait for the repair.","The meeting has been moved.","The client has already left.","He missed a deadline."],a:0,ex:"의도 파악 문제는 바로 앞 문장(기술자는 정오 전에 못 온다)과 연결해서 풉니다. 발표는 10시입니다."},
+{q:"What will Ms. Seo most likely do next?",o:["Print handouts on another floor","Reschedule the presentation","Repair the printer herself","Call the client"],a:0,ex:"'I can print them there(3층)' + Ortiz가 파일을 보내겠다고 함."}]},
+{title:"Article",text:"Harbor City Library to Extend Hours\n\nStarting next month, the Harbor City Public Library will stay open until 9 P.M. on weekdays, two hours later than its current closing time. Library director Paul Mensah said the change responds to a survey in which many residents reported that they could not visit after work.\n\nThe extended hours are funded by a grant from the Coastal Arts Foundation. The library also plans to add evening programs, including career workshops and English conversation clubs. A full schedule will be posted on the library's Web site by the end of this month.",
+qs:[{q:"Why is the library changing its hours?",o:["Residents wanted more access.","The building was renovated.","New staff were hired.","Its budget was reduced."],a:0,ex:"'many residents reported that they could not visit after work' → 이용 시간을 더 원함."},
+{q:"What will be the new weekday closing time?",o:["9 P.M.","7 P.M.","8 P.M.","10 P.M."],a:0,ex:"'until 9 P.M. on weekdays'. 7 P.M.은 기존 시간(두 시간 전)이라 함정입니다."},
+{q:"According to the article, what will be posted online?",o:["A program schedule","Survey results","A grant application","Job openings"],a:0,ex:"'A full schedule will be posted on the library's Web site'."}]},
+{title:"Notice",text:"Notice to Tenants: Water Service Interruption\n\nPlease be advised that water service in the Greenway Apartments will be shut off on Tuesday, March 14, from 9 A.M. to 3 P.M. The city is replacing an old pipe beneath Oak Avenue.\n\nResidents are encouraged to store water for drinking and cooking before the interruption begins. The laundry room will also be closed during this time. If you have any concerns, please contact the building manager, Linda Choi, at extension 210.",
+qs:[{q:"Why will the water service be interrupted?",o:["A pipe is being replaced.","The laundry room is being renovated.","The building is being inspected.","Some bills have not been paid."],a:0,ex:"'The city is replacing an old pipe'. 이유 문제는 공지 첫 단락을 보세요."},
+{q:"What are residents advised to do?",o:["Store water in advance","Leave the building","Call the city office","Pay an extra fee"],a:0,ex:"'encouraged to store water ... before the interruption begins'."},
+{q:"What is indicated about the laundry room?",o:["It will be unavailable on March 14.","It has new machines.","It closes at 3 P.M. every day.","It is managed by the city."],a:0,ex:"'The laundry room will also be closed during this time' → 3월 14일에 이용 불가."}]},
+{title:"Email",text:"To: Marco Alvarez\nFrom: Hannah Kowalski, Human Resources\nSubject: Job offer\n\nDear Mr. Alvarez,\n\nThank you for interviewing with Norwood Logistics last week. I am pleased to offer you the position of warehouse supervisor at our Dayton facility. Your start date will be June 3, and your annual salary will be $52,000.\n\nBefore your first day, please complete the attached tax forms and return them to me by May 24. You will also need to attend a two-day safety orientation on June 3 and 4. Please confirm your acceptance of this offer by replying to this e-mail by Friday.",
+qs:[{q:"Why was the e-mail sent?",o:["To offer a job","To schedule an interview","To announce new safety rules","To request a reference"],a:0,ex:"'I am pleased to offer you the position'. 이메일 목적은 첫 단락에 있습니다."},
+{q:"What should Mr. Alvarez do by May 24?",o:["Return some completed forms","Attend an orientation","Visit the Dayton facility","Sign a lease"],a:0,ex:"'complete the attached tax forms and return them to me by May 24'."},
+{q:"What will happen on June 4?",o:["Mr. Alvarez will attend a training session.","Mr. Alvarez will receive his first paycheck.","Ms. Kowalski will interview candidates.","The Dayton facility will open."],a:0,ex:"6월 3~4일 이틀간 safety orientation → 보기에서는 training session으로 바꿔 말했어요."}]},
+{title:"Memo",text:"To: All Sales Staff\nFrom: Victor Lam, Sales Director\nDate: October 2\nSubject: New client management system\n\nStarting October 16, we will use ClientTrack to record all customer contacts and sales. The current spreadsheet system will no longer be updated after October 13.\n\nTo help everyone get comfortable with the new system, the IT department will hold one-hour training sessions on October 9 and October 11. Each staff member must attend one session. Please sign up with Gina in IT by October 6. Those who cannot attend either session should speak with me directly.",
+qs:[{q:"What is the memo mainly about?",o:["The introduction of new software","Quarterly sales results","The hiring of IT staff","A visit from a client"],a:0,ex:"새 고객 관리 시스템(ClientTrack) 도입이 주제입니다."},
+{q:"What must staff members do by October 6?",o:["Register for a training session","Update their spreadsheets","Meet with clients","Speak with Mr. Lam"],a:0,ex:"'Please sign up with Gina in IT by October 6' → sign up = register."},
+{q:"What should employees who cannot attend training do?",o:["Contact Mr. Lam","Contact Gina","Keep using the spreadsheet","Attend on October 16"],a:0,ex:"'should speak with me directly' → me는 메모를 쓴 Victor Lam."}]},
+{title:"Article",text:"Riverside Bakery Expands\n\nRiverside Bakery, a popular family-owned shop on Main Street, will open a second location in the Hillcrest Shopping Center next month. Owner Teresa Gomez started the business twelve years ago by selling bread at a weekend farmers' market.\n\nThe new store will be twice the size of the original and will include a café area with seating for forty customers. Ms. Gomez also plans to offer baking classes on weekends. To celebrate the opening, the first 100 customers will receive a free loaf of bread.",
+qs:[{q:"What is the article mainly about?",o:["A business opening another store","A new farmers' market","A cooking competition","A shopping center closing"],a:0,ex:"'will open a second location' → 두 번째 매장 개점."},
+{q:"What is true about Ms. Gomez?",o:["She first sold bread at a market.","She is new to the bakery business.","She teaches at a cooking school.","She owns the shopping center."],a:0,ex:"'started the business ... by selling bread at a weekend farmers' market'."},
+{q:"What will the first 100 customers receive?",o:["Free bread","A free baking class","A discount card","A reserved café seat"],a:0,ex:"'a free loaf of bread' → Free bread."}]},
+{title:"Text message chain",text:"Aisha Rahman [2:05 P.M.]: Kevin, are you still at the convention center?\nKevin Park [2:06 P.M.]: Yes, I'm setting up our booth. Why?\nAisha Rahman [2:07 P.M.]: I left the product brochures in my car. Could you ask the front desk if there's a printer we can use?\nKevin Park [2:09 P.M.]: I just checked. The business center can print color copies for a fee.\nAisha Rahman [2:10 P.M.]: Perfect. I'll send you the file. Please print 200 copies.\nKevin Park [2:11 P.M.]: Will do. The doors open at 3, so I'd better hurry.",
+qs:[{q:"Where is Mr. Park?",o:["At a convention center","In his car","At his office","At a print shop"],a:0,ex:"2:05와 2:06 메시지: 컨벤션 센터에서 부스를 설치 중."},
+{q:"At 2:09 P.M., what does Mr. Park mean when he writes, \"I just checked\"?",o:["He asked about printing services.","He inspected the booth.","He reviewed the brochure.","He looked at the event schedule."],a:0,ex:"바로 앞 요청(프린터가 있는지 물어봐 달라)에 대한 답입니다."},
+{q:"What will Mr. Park most likely do next?",o:["Print brochures","Go to Ms. Rahman's car","Close the booth","Cancel the event"],a:0,ex:"'Please print 200 copies' → 'Will do'."}]},
+{title:"Advertisement",text:"Summer Internship Program\n\nWestbrook Engineering is now accepting applications for its ten-week summer internship program. Interns will work alongside experienced engineers on real projects in our Portland and Seattle offices.\n\nApplicants must be currently enrolled in a university engineering program and have completed at least two years of study. Interns receive a weekly stipend and free housing near the office. To apply, submit your résumé and one letter of recommendation through our Web site by April 15. Interviews will be conducted in early May.",
+qs:[{q:"What is being advertised?",o:["An internship program","An engineering degree","Apartments for rent","A conference"],a:0,ex:"제목과 첫 문장: summer internship program."},
+{q:"What is a requirement for applicants?",o:["Two years of university study","Living in Portland","An engineering license","A previous internship"],a:0,ex:"'have completed at least two years of study'."},
+{q:"What are applicants asked to submit?",o:["A résumé and a recommendation letter","A university transcript","A design portfolio","An application fee"],a:0,ex:"'submit your résumé and one letter of recommendation'."}]}
+];
+const P2=[
+{q:"When is the budget report due?",o:["By Thursday afternoon.","In the finance office.","Yes, it's very reasonable."],a:0,ex:"When → 시점. 의문사 의문문에 Yes/No 응답은 오답."},
+{q:"Where can I find extra printer paper?",o:["Check the supply closet.","It's printed in color.","About two hundred pages."],a:0,ex:"Where → 장소. printer/printed 비슷한 소리 함정."},
+{q:"Who's leading the training session tomorrow?",o:["Ms. Park from HR.","At nine o'clock.","It was very informative."],a:0,ex:"Who → 사람·부서. 시간 응답은 When용."},
+{q:"Why was the flight delayed?",o:["Because of the snowstorm.","Gate twelve.","I'd prefer a window seat."],a:0,ex:"Why → 이유(Because ~). 연관 단어(gate, seat) 함정."},
+{q:"Would you like to join us for lunch?",o:["I already ate, thanks.","The lunch menu is long.","Yes, she joined last year."],a:0,ex:"제안에 대한 우회 거절. 같은 단어(lunch, join) 반복 보기는 대개 오답."},
+{q:"Haven't you finished the presentation slides yet?",o:["I'm working on the last one now.","The slides are in the park.","He presented yesterday."],a:0,ex:"부정의문문은 긍정으로 바꿔 생각: '끝냈어?' → '마지막 장 하는 중'."},
+{q:"Should we take a taxi or the subway?",o:["The subway is faster at this hour.","Yes, I'll take it.","About twenty dollars."],a:0,ex:"선택의문문(A or B)에는 Yes/No가 오지 않습니다."},
+{q:"How often do you visit the Seoul office?",o:["About once a month.","It's a new office building.","By train."],a:0,ex:"How often → 빈도. By train은 How(수단)에 대한 답."},
+{q:"Can you send me the client's contact information?",o:["Sure, I'll email it to you.","The client was satisfied.","At the information desk."],a:0,ex:"요청 → 수락(Sure). 반복 단어(client, information) 함정."},
+{q:"The meeting has been moved to Room 5, right?",o:["Actually, it's still in Room 3.","Five people attended.","I moved here last year."],a:0,ex:"확인하는 질문에 Actually로 정정하는 응답이 자주 정답."},
+{q:"When will the new manager start?",o:["Hasn't that been announced yet?","At the main entrance.","She managed it well."],a:0,ex:"'모른다/아직 안 정해졌다'류의 우회 응답. 고득점 핵심 유형."},
+{q:"Why don't we order more chairs for the lobby?",o:["That's a good idea.","Because they ordered late.","In the lobby."],a:0,ex:"Why don't we ~ = 제안. 이유(Because)로 답하면 함정."},
+{q:"Which supplier did you choose?",o:["The one with the lowest price.","Yes, I chose it.","Supplies are in the closet."],a:0,ex:"Which ~ → The one ~ 응답이 전형적."},
+{q:"Is the cafeteria open on weekends?",o:["Only on Saturdays.","The coffee is fresh.","Weekends are busy."],a:0,ex:"Yes/No 없이 부분 긍정(Only on Saturdays)도 정답."},
+{q:"Do you know where the keys to the storage room are?",o:["Ms. Lee had them last.","The room is quite large.","It's key to our success."],a:0,ex:"간접의문문은 where에 집중. key 다의어 함정."},
+{q:"I can't find my ID badge.",o:["Did you check your desk drawer?","Badges are blue.","Yes, I can."],a:0,ex:"평서문에는 되묻기·해결책 제시가 자연스러운 응답."},
+{q:"Where should I put these boxes?",o:["Next to the copy machine.","Yes, they're heavy.","About ten of them."],a:0,ex:"Where → 장소. Yes/No 응답은 의문사 의문문의 오답."},
+{q:"When does the new cafeteria open?",o:["Not until next month.","On the second floor.","Sandwiches and salads."],a:0,ex:"When → 시점. Not until(~이 되어서야)도 시점 응답입니다."},
+{q:"Who's in charge of the holiday party this year?",o:["I think Daniel volunteered.","In December.","It was a great party."],a:0,ex:"Who → 사람. party 반복 보기는 함정."},
+{q:"Why is the elevator out of service?",o:["It's being inspected.","On the fifth floor.","Yes, I'll go up."],a:0,ex:"Why → 이유. Because 없이 이유만 말하는 응답도 정답."},
+{q:"How long will the meeting last?",o:["About an hour.","In Room 4.","Since last week."],a:0,ex:"How long → 기간."},
+{q:"Would you mind closing the window?",o:["Not at all.","It's a nice view.","The window store is closed."],a:0,ex:"Would you mind ~? 에 대한 수락은 Not at all(전혀 상관없어요)."},
+{q:"Didn't you order more printer ink?",o:["Yes, it'll arrive tomorrow.","I prefer black and white.","The printer is new."],a:0,ex:"부정의문문은 긍정으로 바꿔 생각: '주문했어?' → '응, 내일 도착해'."},
+{q:"Is the train to Busan on time?",o:["It's running ten minutes late.","I trained for a month.","Two tickets, please."],a:0,ex:"Yes/No 없이 상황을 알려주는 응답. train 다의어 함정."},
+{q:"Should I send the invoice now or wait until Monday?",o:["Please send it today.","Yes, I received it.","It's 300 dollars."],a:0,ex:"선택의문문에는 둘 중 하나를 고르는 응답."},
+{q:"How did the client presentation go?",o:["They loved our proposal.","By subway.","At two o'clock."],a:0,ex:"How did ~ go? = 어떻게 됐어? 결과를 묻는 질문."},
+{q:"Could you help me move these chairs?",o:["Sure, where do they go?","They're comfortable.","I moved last month."],a:0,ex:"요청 → 수락 + 되묻기. move 반복 보기는 함정."},
+{q:"What time does the store close tonight?",o:["At nine o'clock.","Near the station.","Yes, it's closed."],a:0,ex:"What time → 시각."},
+{q:"Why don't you take a break?",o:["I will after this call.","Because it broke.","It took two hours."],a:0,ex:"Why don't you ~ = 제안. break/broke 비슷한 소리 함정."},
+{q:"Who should I contact about my paycheck?",o:["The payroll department.","On the fifteenth.","Thanks for checking."],a:0,ex:"Who → 부서 이름도 정답이 될 수 있습니다."},
+{q:"The quarterly report is on your desk.",o:["Thanks, I'll read it now.","Every three months.","It's a new desk."],a:0,ex:"평서문 → 감사와 다음 행동으로 반응."},
+{q:"Where is the closest bank?",o:["There's one across the street.","I already paid.","Around 5 P.M."],a:0,ex:"Where → 위치."},
+{q:"Have you met the new marketing director?",o:["Not yet, but I'm meeting her today.","The market is busy.","Directions to the office."],a:0,ex:"현재완료 경험 질문 → Not yet. market/director 비슷한 단어 함정."},
+{q:"Which room is the interview in?",o:["The one at the end of the hall.","At ten thirty.","Three candidates."],a:0,ex:"Which → The one ~."},
+{q:"Isn't this printer supposed to be fixed?",o:["The technician comes this afternoon.","It prints in color.","Yes, I'm supposed to."],a:0,ex:"직접 Yes/No 대신 상황 설명으로 답하는 우회 응답."},
+{q:"How much does the conference registration cost?",o:["It's free for members.","About three days.","In the main hall."],a:0,ex:"How much → 가격. free도 가격 응답입니다."},
+{q:"Let's review the budget after lunch.",o:["Good idea, I'm free then.","I had a salad.","The budget is large."],a:0,ex:"Let's ~ 제안 → 수락."},
+{q:"Do you want the report printed or e-mailed?",o:["E-mail is fine.","Yes, I want it.","It's twenty pages."],a:0,ex:"선택의문문 → 하나를 고름. Yes는 오답."},
+{q:"When will the renovations be finished?",o:["The contractor hasn't told us yet.","The lobby and the kitchen.","They were expensive."],a:0,ex:"'아직 모른다'형 우회 응답. 고득점 핵심 유형."},
+{q:"Why was the shipment returned?",o:["The address was wrong.","By express mail.","Yes, I returned it."],a:0,ex:"Why → 이유. Yes/No와 수단 응답은 오답."}
+];
+const SN=[
+["I'm calling to confirm my reservation for this Friday evening.","이번 금요일 저녁 예약을 확인하려고 전화드렸습니다."],
+["Unfortunately, the item you ordered is currently out of stock.","유감스럽게도 주문하신 상품은 현재 품절입니다."],
+["Could you send me the revised schedule by the end of the day?","오늘 중으로 수정된 일정을 보내주시겠어요?"],
+["The shuttle bus to the convention center leaves every fifteen minutes.","컨벤션 센터행 셔틀버스는 15분마다 출발합니다."],
+["We're planning to expand our customer service team next quarter.","다음 분기에 고객 서비스 팀을 확장할 계획입니다."],
+["Please make sure to turn off your mobile phones during the performance.","공연 중에는 반드시 휴대전화를 꺼 주세요."],
+["I'd like to speak with someone about a problem with my bill.","청구서 문제로 담당자와 통화하고 싶습니다."],
+["The quarterly sales figures were much higher than we had expected.","분기 매출 수치가 예상보다 훨씬 높았습니다."],
+["Attention passengers, the train to Boston will depart from platform four.","승객 여러분, 보스턴행 열차는 4번 승강장에서 출발합니다."],
+["Let's meet in the lobby about ten minutes before the presentation.","발표 10분 전쯤 로비에서 만나요."],
+["Our new branch will officially open to the public next Monday.","새 지점이 다음 주 월요일에 정식으로 문을 엽니다."],
+["If you have any questions, feel free to contact me at any time.","궁금한 점이 있으면 언제든 연락 주세요."],
+["The maintenance crew will be repairing the elevator this afternoon.","오늘 오후에 시설팀이 엘리베이터를 수리할 예정입니다."],
+["I'm afraid the director is in a meeting until three o'clock.","죄송하지만 이사님은 3시까지 회의 중이십니다."],
+["Thank you for attending today's workshop on time management.","오늘 시간 관리 워크숍에 참석해 주셔서 감사합니다."],
+["We need to finalize the budget before the board meeting on Thursday.","목요일 이사회 전에 예산을 확정해야 합니다."],
+["Registration for the conference closes at the end of this week.","학회 등록은 이번 주말에 마감됩니다."],
+["Would it be possible to reschedule our appointment for Wednesday?","약속을 수요일로 변경할 수 있을까요?"],
+["The parking lot on Elm Street will be closed for repaving.","엘름 가 주차장은 재포장 공사로 폐쇄됩니다."],
+["I've attached the contract, so please review it and let me know.","계약서를 첨부했으니 검토하시고 알려주세요."],
+["Due to high demand, we've decided to extend our store hours.","수요가 많아 매장 영업시간을 연장하기로 했습니다."],
+["Customers who sign up today will receive a twenty percent discount.","오늘 가입하는 고객은 20퍼센트 할인을 받습니다."],
+["The keynote speaker's flight was delayed, so we'll start with the panel discussion.","기조연설자의 항공편이 지연되어 패널 토론부터 시작하겠습니다."],
+["Before you leave, please return your visitor badge to the front desk.","나가시기 전에 방문자 출입증을 안내 데스크에 반납해 주세요."],
+["Our office will be closed on Monday in observance of the national holiday.","국경일이라 월요일에는 사무실이 문을 닫습니다."],
+["Could you tell me where the nearest subway station is?","가장 가까운 지하철역이 어디인지 알려주시겠어요?"],
+["We're looking for an experienced accountant to join our finance team.","재무팀에 합류할 경력 회계사를 찾고 있습니다."],
+["The seminar has been moved to the larger conference room on the second floor.","세미나가 2층의 더 큰 회의실로 옮겨졌습니다."],
+["Please remember to submit your timesheets before you leave on Friday.","금요일 퇴근 전에 근무 시간표를 꼭 제출해 주세요."],
+["I'm sorry, but we don't have any rooms available for those dates.","죄송하지만 그 날짜에는 빈 객실이 없습니다."],
+["The new software update should fix the problem with the login screen.","새 소프트웨어 업데이트로 로그인 화면 문제가 해결될 겁니다."],
+["Let me check with my manager and get back to you this afternoon.","매니저에게 확인하고 오늘 오후에 다시 연락드릴게요."],
+["All passengers should have their boarding passes ready for inspection.","모든 승객은 탑승권을 확인받을 수 있게 준비해 주세요."],
+["We've received several complaints about the noise from the construction site.","공사 현장 소음에 대한 민원을 여러 건 받았습니다."],
+["The deadline for the project proposal has been extended until next Friday.","프로젝트 제안서 마감이 다음 주 금요일까지 연장되었습니다."],
+["Would you like me to make copies of the handouts for the meeting?","회의 자료를 복사해 드릴까요?"],
+["Our sales increased by fifteen percent compared to the same period last year.","매출이 작년 같은 기간보다 15퍼센트 늘었습니다."],
+["The library offers free access to online business journals for members.","도서관은 회원에게 온라인 경영 저널을 무료로 제공합니다."],
+["Please note that the east entrance will be closed for repairs this week.","이번 주에는 동쪽 출입구가 수리로 폐쇄되니 참고해 주세요."],
+["I think we should hire a consultant to help with the reorganization.","조직 개편을 도와줄 컨설턴트를 고용해야 할 것 같아요."],
+["The tour bus will pick you up in front of the hotel at eight o'clock.","투어 버스가 8시에 호텔 앞에서 여러분을 태울 겁니다."],
+["Thank you for calling. All of our representatives are currently busy.","전화 주셔서 감사합니다. 현재 모든 상담원이 통화 중입니다."],
+["We'll need to order more supplies before the end of the month.","월말 전에 비품을 더 주문해야 할 거예요."],
+["The company picnic has been postponed because of the weather forecast.","일기 예보 때문에 회사 야유회가 연기되었습니다."],
+["Can you show me how to use the new scheduling system?","새 일정 관리 시스템 사용법을 알려주실 수 있나요?"],
+["Our restaurant is famous for its fresh seafood and friendly service.","저희 식당은 신선한 해산물과 친절한 서비스로 유명합니다."],
+["Please fill out this form and return it to the reception desk.","이 양식을 작성해서 접수처에 제출해 주세요."],
+["The marketing team will present the results of the customer survey tomorrow.","마케팅팀이 내일 고객 설문 결과를 발표합니다."],
+["Unfortunately, the speaker had to cancel because of a family emergency.","안타깝게도 연사가 집안에 급한 일이 생겨 취소했습니다."],
+["I'd like to exchange this jacket for a larger size, please.","이 재킷을 더 큰 사이즈로 교환하고 싶어요."],
+["The museum's new exhibit features paintings by local artists.","박물관의 새 전시는 지역 화가들의 그림을 선보입니다."],
+["We should arrive at the airport at least two hours before the flight.","비행 최소 두 시간 전에는 공항에 도착해야 해요."],
+["Remember to back up your files before the system upgrade tonight.","오늘 밤 시스템 업그레이드 전에 파일을 백업해 두세요."],
+["The hiring committee will make its final decision by the end of the week.","채용 위원회는 이번 주말까지 최종 결정을 내릴 겁니다."],
+["Our technician can come to repair the air conditioner on Thursday morning.","저희 기사가 목요일 오전에 에어컨을 수리하러 갈 수 있습니다."],
+["This coupon is valid for one free drink with any purchase.","이 쿠폰으로 구매 시 음료 한 잔을 무료로 받을 수 있습니다."],
+["The factory tour includes a demonstration of our latest equipment.","공장 견학에는 최신 장비 시연이 포함됩니다."],
+["Ms. Rivera will be taking over the project while I'm on leave.","제가 휴가 중인 동안 리베라 씨가 프로젝트를 맡을 겁니다."],
+["Please be aware that prices are subject to change without notice.","가격은 예고 없이 바뀔 수 있으니 유의해 주세요."],
+["We're offering a special discount to customers who renew their subscriptions.","구독을 갱신하는 고객에게 특별 할인을 드립니다."]
+].map(([en,ko])=>({en,ko}));
+const P6=[
+{title:"Email",text:"Dear Ms. Howard,\n\nThank you for your order of office furniture from Lakeside Interiors. We are writing to let you know that the desks you ordered are {1} out of stock. We expect to receive a new shipment by June 10. {2}\n\nIn the meantime, the chairs and filing cabinets in your order will be shipped tomorrow as {3}. If you would prefer to cancel the desks and receive a full refund, please {4} our customer service team at 555-0148.\n\nSincerely,\nPaul Becker, Order Department",
+qs:[{o:["temporarily","temporary","temporariness","more temporary"],a:0,ex:"형용사구 out of stock을 꾸미는 부사 자리. '일시적으로 품절'."},
+{o:["We will send the desks to you as soon as they arrive.","Our showroom is open seven days a week.","Thank you for applying for the position.","The chairs come in three different colors."],a:0,ex:"앞 문장이 '6월 10일까지 새 물량 입고'이므로, 들어오는 대로 책상을 보내겠다는 문장이 자연스럽습니다."},
+{o:["planned","planning","plans","to plan"],a:0,ex:"as planned: 계획대로. as scheduled, as expected와 같은 구조."},
+{o:["contact","contacting","contacted","contacts"],a:0,ex:"please + 동사원형(명령문)."}]},
+{title:"Notice",text:"Attention, Library Patrons\n\nBeginning on Monday, May 5, the Elmwood Public Library will {1} a new online reservation system. Patrons will be able to reserve books, study rooms, and laptops from home. {2}, you will need a valid library card number and a password.\n\nPasswords can be created at the front desk or on our Web site. {3} Library staff will be happy to help anyone who has trouble using the system. We believe this change will make it {4} for everyone to access our services.",
+qs:[{o:["introduce","introduced","introducing","introduction"],a:0,ex:"조동사 will 뒤 동사원형."},
+{o:["To do so","However","Otherwise","In contrast"],a:0,ex:"앞 문장(집에서 예약 가능)을 '그렇게 하려면'으로 이어받는 To do so. 대조(However, In contrast)가 아닙니다."},
+{o:["The process takes only a few minutes.","The library will be closed for renovations.","Late fees have increased this year.","Laptops cannot be used in the building."],a:0,ex:"앞 문장이 비밀번호 만드는 방법이므로 '몇 분이면 된다'가 흐름에 맞습니다."},
+{o:["easier","easy","easily","ease"],a:0,ex:"make it + 형용사 + for + 사람 + to부정사. 변화로 '더 쉬워진다'는 비교급."}]},
+{title:"Article",text:"Greenfield Motors Opens New Plant\n\nGreenfield Motors officially opened its new manufacturing plant in Clayton on Thursday. The facility, which cost $80 million to build, will produce electric delivery vans. {1} The plant is expected to create about 600 jobs over the next two years.\n\nCompany president Sandra Ruiz said that Clayton was chosen {2} its skilled workforce and its location near major highways. Hiring for production positions has already {3}. Ms. Ruiz added that the company hopes to double the plant's production {4} 2030.",
+qs:[{o:["These vehicles will be sold mainly to logistics companies.","The company was founded by a group of teachers.","The plant will close next month.","Most of its employees work from home."],a:0,ex:"앞 문장의 electric delivery vans를 These vehicles로 받는 문장. 지시어가 문장 고르기의 단서예요."},
+{o:["because of","although","so that","whereas"],a:0,ex:"뒤에 명사구(its skilled workforce ...)가 오므로 전치사 because of."},
+{o:["begun","begin","began","beginning"],a:0,ex:"has already + 과거분사 = 현재완료."},
+{o:["by","at","on","among"],a:0,ex:"by + 연도: ~까지. 목표 기한을 나타냅니다."}]},
+{title:"Memo",text:"To: All Employees\nFrom: Facilities Department\nRe: Parking lot repaving\n\nThe main parking lot will be repaved next weekend, from Friday evening to Sunday night. {1} this period, employees should park in the overflow lot on Pine Street. A free shuttle bus will run between the overflow lot and the main entrance every ten minutes. {2}\n\nPlease do not leave any vehicles in the main lot after 6 P.M. on Friday, as they may be towed. We {3} that this will cause some inconvenience. Thank you for your {4}.",
+qs:[{o:["During","While","Since","Until"],a:0,ex:"뒤에 명사구(this period)만 있으므로 전치사 During. While은 절이 옵니다."},
+{o:["The shuttle will operate from 6 A.M. to 9 P.M.","The Pine Street lot is reserved for visitors only.","Our new office building will open in May.","Employees may now work from home on Fridays."],a:0,ex:"앞 문장의 셔틀버스 안내를 이어서 운행 시간을 알려주는 문장."},
+{o:["understand","understanding","understood","understands"],a:0,ex:"주어 We 뒤 현재시제 동사원형 형태."},
+{o:["cooperation","cooperate","cooperative","cooperatively"],a:0,ex:"소유격 your 뒤는 명사 자리. Thank you for your cooperation은 공지 단골 마무리."}]},
+{title:"Advertisement",text:"Tired of long lines at the post office? Try ShipEasy, the fast and {1} way to send packages. With our mobile app, you can print shipping labels, schedule pickups, and track deliveries in real time. {2}, our drivers will come to your door at a time that suits you.\n\nNew customers who sign up this month will receive five free shipments. {3} Simply enter the code WELCOME5 when you create your account. Download ShipEasy today and see why thousands of small businesses {4} on us.",
+qs:[{o:["convenient","convenience","conveniently","conveniences"],a:0,ex:"fast and ___ way: and로 연결된 형용사 병렬 구조."},
+{o:["In addition","Nevertheless","Instead","Otherwise"],a:0,ex:"앱 기능에 이어 방문 수거라는 장점을 하나 더 붙이므로 In addition."},
+{o:["This offer is available until the end of the month.","Our post office branches are open on Sundays.","Drivers must have five years of experience.","Packages are delivered only on weekdays."],a:0,ex:"앞 문장(이번 달 가입 혜택)을 This offer로 받는 문장."},
+{o:["rely","relies","relying","reliance"],a:0,ex:"복수 주어 thousands of small businesses + 복수 동사. rely on: ~에 의지하다."}]},
+{title:"Email",text:"Dear Mr. Novak,\n\nThank you for choosing the Harborview Hotel for your stay next month. This e-mail confirms your reservation for a deluxe room from April 3 to April 6. {1}\n\nCheck-in begins at 3 P.M., and check-out is at 11 A.M. If you expect to arrive late, please let us know so that we can {2} your room. As a guest, you will have free access to our fitness center and swimming pool. You may also {3} breakfast at our rooftop restaurant for an additional $15 per day. We look forward to {4} you.\n\nFront Desk Team",
+qs:[{o:["Your confirmation number is HV20419.","Unfortunately, no rooms are available on those dates.","Our hotel is currently hiring front desk staff.","Please return your room key to the airport."],a:0,ex:"예약 확인 문장 바로 뒤에 확인 번호를 알려주는 흐름. 두 번째 보기는 앞 내용과 모순."},
+{o:["hold","holds","held","holding"],a:0,ex:"so that we can + 동사원형."},
+{o:["enjoy","enjoying","enjoyment","enjoyed"],a:0,ex:"조동사 may 뒤 동사원형."},
+{o:["welcoming","welcome","welcomed","welcomes"],a:0,ex:"look forward to + 동명사. 여기서 to는 전치사입니다."}]},
+{title:"Announcement",text:"Westlake Bank is pleased to announce that Michael Osei has been {1} the new manager of our Riverside branch. Mr. Osei joined Westlake Bank eight years ago as a customer service representative. Since then, he {2} several positions, including loan officer and assistant manager. {3}\n\nHe is known for his excellent communication skills and his commitment to customers. Please join us in congratulating Mr. Osei on his new role. He will officially begin his new duties {4} July 1.",
+qs:[{o:["appointed","appoint","appointing","appointment"],a:0,ex:"has been + 과거분사(수동): 임명되었다."},
+{o:["has held","will hold","holds","is holding"],a:0,ex:"Since then(그 이후로 지금까지)은 현재완료와 짝."},
+{o:["In 2022, he received the bank's Employee of the Year award.","The Riverside branch will close next week.","Customers can now open accounts online.","He plans to retire at the end of the month."],a:0,ex:"경력 소개 흐름에 이어지는 수상 이력. 마지막 보기는 새 직책과 모순."},
+{o:["on","at","in","for"],a:0,ex:"날짜(July 1) 앞에는 on."}]},
+{title:"Instructions",text:"Thank you for purchasing the AquaPure water filter. To ensure the best performance, please read these instructions {1} before installing the filter.\n\nFirst, turn off the water supply. Next, attach the filter to the faucet by turning it clockwise. Be careful not to {2} it too tightly, as this may damage the plastic. Then run cold water through the filter for five minutes before drinking.\n\nThe filter should be replaced {3} three months. {4} If you have any questions, our support team is available 24 hours a day.",
+qs:[{o:["carefully","careful","care","caring"],a:0,ex:"동사 read를 꾸미는 부사."},
+{o:["tighten","tightly","tight","tightness"],a:0,ex:"not to + 동사원형. 뒤의 tightly는 이미 부사입니다."},
+{o:["every","each","all","some"],a:0,ex:"every + 숫자 + 복수 명사: ~마다. each three months는 쓰지 않습니다."},
+{o:["Replacement filters can be ordered on our Web site.","The faucet should be painted every year.","Hot water makes the filter last longer.","Our offices are closed on national holidays."],a:0,ex:"앞 문장(3개월마다 교체)에 이어 교체 필터 구매처를 알려주는 흐름."}]},
+{title:"Email",text:"Hi team,\n\nAs you know, our department will move to the fourth floor next week. The movers will arrive on Wednesday morning, so please have all of your belongings packed {1} Tuesday evening. Boxes are available in the supply room. {2}\n\nYour computers and phones will be moved by the IT department, so you do not need to pack them. Please label each box {3} your name and new desk number. The new office has more meeting rooms and a larger kitchen, so I am sure everyone will find it more {4}.\n\nThanks,\nRachel",
+qs:[{o:["by","until","since","within"],a:0,ex:"'화요일 저녁까지 다 싸두라'는 완료 기한이므로 by."},
+{o:["If you need more, please let me know.","The fourth floor is closed to all staff.","Our sales figures improved last quarter.","Please bring your own lunch on Friday."],a:0,ex:"앞 문장의 Boxes를 more로 받아 '더 필요하면 알려달라'로 이어지는 문장."},
+{o:["with","to","from","at"],a:0,ex:"label A with B: A에 B를 적어 표시하다."},
+{o:["comfortable","comfortably","comfort","comforts"],a:0,ex:"find it + 형용사(목적격 보어)."}]},
+{title:"Press release",text:"Cityscape Film Festival Returns\n\nThe Cityscape Film Festival will return to downtown Milford from September 12 to 18. This year's festival will feature more than 60 films from 20 countries. {1} Tickets for individual screenings cost $12, while a full festival pass costs $90. Passes are {2} limited, so early purchase is recommended.\n\nIn addition to film screenings, the festival will offer workshops led by experienced directors. These workshops are open to anyone {3} in filmmaking. A complete schedule {4} on the festival's Web site next week.",
+qs:[{o:["Many of the directors will attend to answer questions from the audience.","The festival was canceled because of low ticket sales.","Milford's new library opened in 2019.","Film students may not attend the workshops."],a:0,ex:"60편 영화 소개 뒤에 감독들이 참석한다는 정보가 자연스럽습니다. 두 번째, 네 번째 보기는 지문과 모순."},
+{o:["extremely","extreme","extremes","extremity"],a:0,ex:"형용사 limited를 꾸미는 부사."},
+{o:["interested","interesting","interest","interests"],a:0,ex:"anyone (who is) interested in: ~에 관심 있는 누구나. 사람의 감정은 -ed."},
+{o:["will be posted","posted","was posting","has posted"],a:0,ex:"next week(미래) + 일정표는 '게시되는' 대상이므로 미래 수동태."}]}
+];
+const P3=[
+{lines:[{s:"W",t:"Hi, I'm calling about the job posting for a graphic designer on your Web site. Is the position still open?"},{s:"M",t:"Yes, it is. We're accepting applications until the end of this week."},{s:"W",t:"Great. The posting says applicants need to submit a portfolio. Can I send it by e-mail, or should I bring it in person?"},{s:"M",t:"E-mail is fine. Just send it with your résumé to the address on the posting. If we're interested, we'll contact you next week to set up an interview."}],
+qs:[{q:"Why is the woman calling?",o:["To ask about a job opening","To place an order","To change an interview time","To report a problem"],a:0,ex:"첫 문장 'calling about the job posting'. 전화 목적은 첫 대사에 나와요."},
+{q:"What does the woman ask about?",o:["How to submit a portfolio","The salary for the position","The office location","The start date"],a:0,ex:"'Can I send it by e-mail, or should I bring it in person?'"},
+{q:"What will the man's company do next week?",o:["Contact some applicants","Post a new job ad","Hire a designer immediately","Move to a new office"],a:0,ex:"'we'll contact you next week to set up an interview'."}]},
+{lines:[{s:"M",t:"Excuse me, I bought this printer here last week, but it keeps jamming every time I print more than a few pages."},{s:"W",t:"I'm sorry to hear that. Do you have your receipt?"},{s:"M",t:"Yes, here it is. I'd like to exchange it for a new one if possible."},{s:"W",t:"Unfortunately, we're out of that model right now. But I can give you a full refund, or you can wait three days for the next shipment."},{s:"M",t:"I need a printer for work tomorrow, so I'll take the refund and look at a different model."}],
+qs:[{q:"Where most likely are the speakers?",o:["In an electronics store","At a post office","In a library","At a factory"],a:0,ex:"프린터 구매, 영수증, 교환·환불 → 전자제품 매장."},
+{q:"What problem does the man mention?",o:["A machine is not working properly.","He lost his receipt.","He was charged twice.","A delivery is late."],a:0,ex:"'it keeps jamming' → 제대로 작동하지 않음."},
+{q:"What does the man decide to do?",o:["Get his money back","Wait for a shipment","Repair the printer himself","Order a printer online"],a:0,ex:"'I'll take the refund' → get his money back으로 바꿔 말했어요."}]},
+{lines:[{s:"W",t:"Tom, Raj, do you have a minute? The client from Hartley Foods just moved our meeting up to tomorrow morning."},{s:"M",t:"Tomorrow? I thought it was next Tuesday. We haven't finished the sales figures yet."},{s:"M2",t:"I can work on the figures tonight. I already have most of the data."},{s:"W",t:"Thanks, Raj. Tom, could you update the presentation slides once Raj sends you the numbers?"},{s:"M",t:"Sure. I'll check my e-mail first thing in the morning."}],
+qs:[{q:"What is the conversation mainly about?",o:["A meeting that was rescheduled","A new product launch","A hiring decision","An office party"],a:0,ex:"'moved our meeting up to tomorrow' → 일정이 앞당겨진 회의."},
+{q:"What does Raj offer to do?",o:["Prepare some figures","Call the client","Reserve a meeting room","Print some handouts"],a:0,ex:"세 명 대화에서 Raj의 대사: 'I can work on the figures tonight'."},
+{q:"What will Tom do tomorrow morning?",o:["Update presentation slides","Meet Raj for breakfast","Visit a factory","Send an invoice"],a:0,ex:"'could you update the presentation slides' → 'Sure'."}]},
+{lines:[{s:"W",t:"Welcome to Pine Valley Hotel. How can I help you?"},{s:"M",t:"Hi, I have a reservation under the name Carter. I know check-in isn't until three, but my flight arrived early. Is there any chance my room is ready?"},{s:"W",t:"Let me check. I'm afraid it's still being cleaned. But you're welcome to leave your bags with us and relax in the lobby café."},{s:"M",t:"That would be great. Is there somewhere I could charge my laptop?"},{s:"W",t:"Of course. There are outlets next to every table in the café."}],
+qs:[{q:"Why did the man arrive early?",o:["His flight arrived early.","He wanted a better room.","He had a meeting nearby.","He misread the check-in time."],a:0,ex:"'my flight arrived early'."},
+{q:"What does the woman offer to do?",o:["Keep the man's luggage","Upgrade his room","Call a taxi","Give him a discount"],a:0,ex:"'leave your bags with us' → luggage로 바꿔 말했어요."},
+{q:"What does the man ask about?",o:["A place to charge a device","Breakfast hours","Parking","The Wi-Fi password"],a:0,ex:"'somewhere I could charge my laptop' → device."}]},
+{lines:[{s:"M",t:"Linda, the photocopier on our floor is broken again. Do you know who I should call?"},{s:"W",t:"Usually it's the maintenance department, but they're short-staffed this week. You might want to contact the manufacturer directly."},{s:"M",t:"I'll do that. In the meantime, I need fifty copies of the training manual for this afternoon."},{s:"W",t:"The copier on the second floor works fine. I just used it an hour ago."},{s:"M",t:"Thanks, I'll head down there now."}],
+qs:[{q:"What problem does the man report?",o:["A machine is broken.","A manual is missing.","A training session was canceled.","The office is out of paper."],a:0,ex:"'the photocopier ... is broken again'."},
+{q:"What does the woman say about the maintenance department?",o:["It does not have enough workers this week.","It has moved to a new floor.","It is closed for a holiday.","It has a new phone number."],a:0,ex:"short-staffed = 일손이 부족한."},
+{q:"What will the man most likely do next?",o:["Go to another floor","Cancel the training","Order a new copier","Send the manual by e-mail"],a:0,ex:"'I'll head down there now' → 2층으로 감. 마지막 대사가 '다음 행동' 문제의 단서."}]},
+{lines:[{s:"W",t:"Hi, I'd like to sign up for the beginner's Spanish class that starts next month."},{s:"M",t:"Sure. The Monday evening class is already full, but we still have spaces in the Thursday evening class."},{s:"W",t:"Thursday works for me. How much is the course?"},{s:"M",t:"It's 180 dollars for ten weeks, and that includes the textbook. If you register by Friday, you'll get a ten percent discount."},{s:"W",t:"Great, I'll pay now, then."}],
+qs:[{q:"What does the woman want to do?",o:["Register for a class","Teach a course","Buy a textbook","Cancel a booking"],a:0,ex:"sign up for = register for."},
+{q:"What problem does the man mention?",o:["A class is full.","A textbook is sold out.","A teacher is sick.","The price has increased."],a:0,ex:"'The Monday evening class is already full'."},
+{q:"Why will the woman pay now?",o:["To receive a discount","To get a free textbook","Because she is leaving town","Because the class starts today"],a:0,ex:"'If you register by Friday, you'll get a ten percent discount'."}]},
+{lines:[{s:"M",t:"Hello, this is Greg from Brightway Catering. I'm calling to confirm the details of your lunch order for Friday's conference."},{s:"W",t:"Thanks for calling, Greg. We're expecting about eighty people, but five more registered this morning."},{s:"M",t:"No problem. I'll add five more meals. Do any of the new guests have dietary restrictions?"},{s:"W",t:"Yes, two of them need vegetarian meals. I'll e-mail you their names."}],
+qs:[{q:"Who most likely is the man?",o:["A caterer","A conference speaker","A hotel manager","A travel agent"],a:0,ex:"'Greg from Brightway Catering' → 음식 출장 업체 직원."},
+{q:"What does the woman say happened this morning?",o:["More people registered.","The conference was moved.","The menu was changed.","A payment was sent."],a:0,ex:"'five more registered this morning'."},
+{q:"What will the woman send the man?",o:["A list of names","A menu","An invoice","A map"],a:0,ex:"'I'll e-mail you their names'."}]},
+{lines:[{s:"W",t:"Mark, have you seen the sales report for last quarter? Our online sales went up by twenty percent."},{s:"M",t:"Yes, I saw that. But sales in our physical stores went down a little."},{s:"W",t:"Right. I think we should put more of our advertising budget into online marketing."},{s:"M",t:"Maybe, but let's wait for the customer survey results first. They should be ready next Monday."}],
+qs:[{q:"What are the speakers discussing?",o:["Sales results","A hiring plan","A store opening","A product design"],a:0,ex:"'the sales report for last quarter'."},
+{q:"What does the woman suggest?",o:["Spending more on online advertising","Closing some stores","Hiring more staff","Lowering prices"],a:0,ex:"'put more of our advertising budget into online marketing'."},
+{q:"Why does the man want to wait?",o:["To see survey results","His manager is on vacation.","The budget has not been approved.","A new Web site is being built."],a:0,ex:"'let's wait for the customer survey results first'."}]},
+{lines:[{s:"M",t:"Hi, I'm here to pick up a package. I received a notice that someone tried to deliver it yesterday."},{s:"W",t:"Sure. Can I see the notice and a photo ID, please?"},{s:"M",t:"Here you go. Actually, I'm moving to a new apartment next week. Can I change my mailing address here?"},{s:"W",t:"You can, but it's faster to do it online. Just fill out the change-of-address form on our Web site."}],
+qs:[{q:"Where does the conversation most likely take place?",o:["At a post office","At a bank","At an apartment office","At an airport"],a:0,ex:"소포 수령, 배송 안내문, 주소 변경 → 우체국."},
+{q:"What does the woman ask the man for?",o:["Identification","A credit card","A tracking number","A phone number"],a:0,ex:"photo ID → identification."},
+{q:"What does the woman recommend?",o:["Using a Web site","Coming back next week","Calling a manager","Filling out a paper form"],a:0,ex:"'it's faster to do it online'."}]},
+{lines:[{s:"W",t:"Excuse me, is this the bus to the convention center?"},{s:"M",t:"No, this one goes to the airport. You need the number 12 bus. It stops right across the street."},{s:"W",t:"Oh, thank you. Do you know how often it runs?"},{s:"M",t:"Every fifteen minutes during the day. But there's a big trade show today, so the buses might be crowded. Taking a taxi might be quicker."}],
+qs:[{q:"Where does the woman want to go?",o:["To a convention center","To an airport","To a train station","To a hotel"],a:0,ex:"첫 질문 'the bus to the convention center'."},
+{q:"What does the man say about the number 12 bus?",o:["It stops across the street.","It no longer runs.","It is free today.","It leaves every hour."],a:0,ex:"'It stops right across the street'. 15분 간격이라 every hour는 오답."},
+{q:"What does the man suggest?",o:["Taking a taxi","Walking","Waiting until tomorrow","Buying a ticket online"],a:0,ex:"'Taking a taxi might be quicker'. 제안 문제는 might, should, why don't 뒤를 들으세요."}]}
+];
+const P4=[
+{title:"Telephone message",lines:[{s:"N",t:"Hello, this is Karen from Dr. Patel's dental office. I'm calling to remind you of your appointment tomorrow, Wednesday, at 10:30 A.M. Please arrive about fifteen minutes early to fill out some forms, since this is your first visit."},{s:"N",t:"Also, remember to bring your insurance card. If you need to reschedule, please call us back at 555-0192 before 5 P.M. today. Thank you, and we'll see you tomorrow."}],
+qs:[{q:"What is the purpose of the message?",o:["To confirm an appointment","To cancel a visit","To request a payment","To announce a new office"],a:0,ex:"'calling to remind you of your appointment'."},
+{q:"Why should the listener arrive early?",o:["To complete some paperwork","To find parking","Because the doctor is leaving early","To have an X-ray taken"],a:0,ex:"'fill out some forms' → paperwork."},
+{q:"What should the listener bring?",o:["An insurance card","Medical records","A payment receipt","A photo"],a:0,ex:"'remember to bring your insurance card'."}]},
+{title:"Announcement",lines:[{s:"N",t:"Attention, passengers on Flight 482 to Vancouver. Due to a mechanical issue, this flight will now depart from Gate 17 instead of Gate 9. The new departure time is 4:45 P.M., about one hour later than scheduled."},{s:"N",t:"We apologize for the delay. As a thank-you for your patience, passengers can pick up a free meal voucher at the customer service desk near Gate 15. Please listen for further announcements."}],
+qs:[{q:"What has changed?",o:["The departure gate","The destination","The airline","The seat assignments"],a:0,ex:"'Gate 17 instead of Gate 9'."},
+{q:"What caused the delay?",o:["A mechanical problem","Bad weather","A staff shortage","A late passenger"],a:0,ex:"'Due to a mechanical issue'."},
+{q:"What can passengers get at the service desk?",o:["A meal voucher","A new ticket","A hotel room","A refund"],a:0,ex:"'a free meal voucher at the customer service desk'."}]},
+{title:"Tour",lines:[{s:"N",t:"Good morning, everyone, and welcome to the Hamilton Chocolate Factory. My name is Brian, and I'll be your guide today. Our tour will last about one hour."},{s:"N",t:"First, we'll watch a short video about the history of the company, which was founded here in 1952. Then we'll walk through the production area, where you'll see how our chocolate bars are made. For safety reasons, please do not touch any of the machines. At the end of the tour, everyone will receive a free sample in our gift shop."}],
+qs:[{q:"Who most likely is the speaker?",o:["A tour guide","The factory owner","A chef","A store clerk"],a:0,ex:"'I'll be your guide today'."},
+{q:"What will the listeners do first?",o:["Watch a video","Taste some chocolate","Visit a gift shop","Meet the founder"],a:0,ex:"'First, we'll watch a short video'. 순서 표현(First, Then)을 잡으세요."},
+{q:"What are the listeners asked not to do?",o:["Touch the equipment","Take photographs","Eat in the factory","Leave the group"],a:0,ex:"'do not touch any of the machines' → equipment."}]},
+{title:"Excerpt from a meeting",lines:[{s:"N",t:"Before we finish today's meeting, I have one more announcement. As you know, our company has been growing quickly, and we've run out of desk space in this office. So starting next month, the customer support team will move to the third floor of the building across the street."},{s:"N",t:"I know this is a big change, so we'll hold a short tour of the new space this Friday at 2 P.M. Please let your team leader know by Thursday if you plan to attend."}],
+qs:[{q:"Why is a team moving?",o:["There is not enough space.","The rent has increased.","The office is being renovated.","Two companies are merging."],a:0,ex:"'we've run out of desk space'."},
+{q:"What will happen on Friday?",o:["A tour of a new office","A company party","A training session","The move itself"],a:0,ex:"'a short tour of the new space this Friday'."},
+{q:"What are listeners asked to do by Thursday?",o:["Tell their team leader whether they will attend","Pack their belongings","Submit a report","Choose a new desk"],a:0,ex:"'let your team leader know by Thursday if you plan to attend'."}]},
+{title:"Traffic report",lines:[{s:"N",t:"This is Jenny Lee with your morning traffic report. Drivers heading downtown should expect delays on Highway 5 this morning. One lane is closed near Exit 22 for road repairs, and the work is expected to continue until noon. If possible, take Route 9 instead."},{s:"N",t:"Also, a reminder that the city marathon will be held this Sunday, so several streets in the downtown area will be closed from 6 A.M. to 2 P.M. Stay tuned for the weather forecast after this short break."}],
+qs:[{q:"What is causing delays on Highway 5?",o:["Road repairs","An accident","Heavy snow","A marathon"],a:0,ex:"'closed near Exit 22 for road repairs'. 마라톤은 일요일 일이라 함정."},
+{q:"What does the speaker recommend?",o:["Using a different route","Leaving later","Taking the subway","Working from home"],a:0,ex:"'take Route 9 instead'."},
+{q:"What will happen on Sunday?",o:["A sports event will take place.","A new road will open.","A concert will be held.","A storm will arrive."],a:0,ex:"marathon → a sports event로 바꿔 말했어요."}]},
+{title:"Telephone message",lines:[{s:"N",t:"Hi, Mr. Brooks. This is Olivia Tran from Summit Office Supplies. I'm calling about the order you placed on Monday for 200 boxes of printer paper. Unfortunately, our warehouse only has 120 boxes in stock right now."},{s:"N",t:"We can ship those today and send the remaining 80 boxes next Tuesday. Or, if you prefer, we can wait and ship the entire order together on Tuesday. Please call me back at extension 34 and let me know which option you'd like."}],
+qs:[{q:"Why is the speaker calling?",o:["There is a problem with an order.","A new catalog is available.","A payment is overdue.","Prices have increased."],a:0,ex:"재고 부족으로 주문 전체를 바로 보낼 수 없음."},
+{q:"How many boxes can be shipped today?",o:["120","80","200","34"],a:0,ex:"'only has 120 boxes in stock ... ship those today'. 숫자 함정이 많은 유형."},
+{q:"What does the speaker ask the listener to do?",o:["Choose a shipping option","Pay a deposit","Visit the warehouse","Cancel the order"],a:0,ex:"'let me know which option you'd like'."}]},
+{title:"Workshop introduction",lines:[{s:"N",t:"Thank you all for coming to today's workshop on effective e-mail writing. Many of us spend more than two hours a day reading and writing e-mails, so improving this skill can save you a lot of time."},{s:"N",t:"In the first part of the workshop, I'll share some tips for writing clear subject lines. After a short break, you'll work in pairs to rewrite some sample e-mails. Before we begin, please make sure you've picked up a handout from the table by the door."}],
+qs:[{q:"What is the topic of the workshop?",o:["Writing e-mails","Time management","Public speaking","Computer security"],a:0,ex:"'workshop on effective e-mail writing'."},
+{q:"What will the listeners do after the break?",o:["Work in pairs","Watch a video","Take a test","Go home"],a:0,ex:"'After a short break, you'll work in pairs'."},
+{q:"What are the listeners asked to do before beginning?",o:["Get a handout","Turn off their phones","Sign in","Introduce themselves"],a:0,ex:"'picked up a handout from the table'."}]},
+{title:"Announcement",lines:[{s:"N",t:"Good evening, shoppers, and thank you for shopping at Freshway Market. We'd like to remind you that our store will close in fifteen minutes, at 9 P.M. Please bring your final purchases to the checkout lanes."},{s:"N",t:"Also, don't forget about our weekend sale. Starting tomorrow, all fresh fruit and vegetables will be twenty percent off. And members of our Freshway Rewards program will receive double points on every purchase this weekend."}],
+qs:[{q:"Where is the announcement being made?",o:["In a supermarket","In a restaurant","On a farm","In a bank"],a:0,ex:"shoppers, checkout lanes, fresh fruit → 슈퍼마켓."},
+{q:"What will happen tomorrow?",o:["A sale will begin.","The store will close early.","A new store will open.","Deliveries will be delayed."],a:0,ex:"'Starting tomorrow ... twenty percent off'."},
+{q:"What will rewards members receive?",o:["Extra points","A free bag","Free delivery","A gift card"],a:0,ex:"double points → extra points."}]},
+{title:"Speech",lines:[{s:"N",t:"Good evening, and welcome to the Riverside Business Association's annual awards dinner. Tonight we are honoring local businesses that have made a difference in our community."},{s:"N",t:"Our first award goes to Maple Street Books, which has hosted free reading programs for children every weekend for the past ten years. Here to accept the award is the store's owner, Ms. Elena Fischer. Please join me in giving her a warm welcome."}],
+qs:[{q:"What event is taking place?",o:["An awards ceremony","A book fair","A grand opening","A fundraiser"],a:0,ex:"'annual awards dinner'."},
+{q:"What has Maple Street Books done?",o:["Run free programs for children","Opened a new branch","Donated money to a school","Published a book"],a:0,ex:"'hosted free reading programs for children'."},
+{q:"What will most likely happen next?",o:["Ms. Fischer will speak.","Dinner will be served.","The listeners will leave.","Another award will be announced."],a:0,ex:"수상자를 소개하며 끝남 → 다음은 수상자가 나와서 말함."}]},
+{title:"Recorded message",lines:[{s:"N",t:"Thank you for calling Clearview Internet. Our offices are currently closed. Our customer service hours are Monday through Friday, 8 A.M. to 8 P.M. If you are experiencing a service outage, please visit our Web site to check the status of your area."},{s:"N",t:"To report a technical problem, press 1 to leave a message, and a technician will return your call the next business day. To hear this message again, press 9."}],
+qs:[{q:"Who is the message most likely intended for?",o:["Internet customers","Company employees","Technicians","Job applicants"],a:0,ex:"인터넷 회사의 고객센터 자동 응답 메시지."},
+{q:"What can callers find on the Web site?",o:["Service status information","Job listings","Discount codes","Billing history"],a:0,ex:"'check the status of your area'."},
+{q:"What should callers do to report a technical problem?",o:["Press 1","Press 9","Visit an office","Send an e-mail"],a:0,ex:"'To report a technical problem, press 1'. 9는 다시 듣기."}]}
+];
+
+
+const SECS=[
+{k:"p5",n:"Part 5",d:"문법·어휘 8문제",tip:"문제당 20초가 목표예요. 빈칸 앞뒤만 보고 품사 자리를 먼저 판단하세요.",tgt:160},
+{k:"p6",n:"Part 6",d:"빈칸 지문 4문제",tip:"빈칸이 있는 문장만 보지 말고 앞뒤 문장을 같이 읽으세요. 문장 고르기 빈칸은 앞뒤 흐름을 이어주는 문장이 정답이에요.",tgt:150},
+{k:"p7",n:"Part 7",d:"독해 1지문",tip:"질문을 먼저 읽고 키워드로 지문에서 근거를 찾으세요. 정답은 지문 표현을 바꿔 말해요.",tgt:180},
+{k:"p2",n:"Part 2",d:"질의응답 4문제",tip:"보기는 실제 시험처럼 소리로만 나와요. 질문의 첫 단어(의문사)에 집중하세요.",tgt:0},
+{k:"p34",n:"Part 3·4",d:"대화·담화 6문제",tip:"듣기 전에 질문과 보기를 먼저 읽어두세요. 실제 시험지에도 질문이 인쇄돼 있어요. 대화는 한 번만 듣고 푸는 게 실전이에요.",tgt:0},
+{k:"dic",n:"받아쓰기",d:"3문장",tip:"들리는 만큼 적고 채점하세요. 빨간 단어가 안 들린 부분이에요. 왜 안 들렸는지(연음·모르는 단어·속도) 생각해 보세요.",tgt:0},
+{k:"sh",n:"쉐도잉",d:"3문장",tip:"듣고 0.5초 뒤에 그림자처럼 따라 말하세요. 문장마다 3번 이상 해 보세요.",tgt:0}];
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=new Date(),TODAY=keyOf(now);
+const dayNum=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function shuf(it,seed){const r=rng(hash(seed)),idx=it.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return{o:idx.map(i=>it.o[i]),a:idx.indexOf(it.a)}}
+const use=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const ICON={play:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>',
+mic:'<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="9" rx="2.5" fill="currentColor"/><path d="M3 8a5 5 0 0 0 10 0M8 13v2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>'};
+
+// ---------- state ----------
+const LS="toeic-routine-v1";
+let S={days:{},notes:[],ai:{},rate:1,plan:{start:null,nodes:{}},xp:{},rv:{},sents:[],smast:0,used:{},words:[],wdel:{}};
+try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&v.days)S=Object.assign(S,v)}catch(e){}
+const day=()=>S.days[TODAY]||(S.days[TODAY]={sec:{},v:7});
+let REF=null,saving=false,again=false,st=null;
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(st);st=setTimeout(cloudSave,700)}
+async function cloudSave(){if(!REF)return;if(saving){again=true;return}saving=true;try{await REF.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(again){again=false;cloudSave()}}
+const NB=10,MAXSET=10,LEGACYK=((dayNum%4)+4)%4;
+const builtin=k=>({src:"기본",bi:k,p5:P5.slice(k*8,k*8+8),p6:P6[k],p7:P7[k],p2:P2.slice(k*4,k*4+4),p3:P3[k],p4:P4[k],dic:SN.slice(k*6,k*6+3),sh:SN.slice(k*6+3,k*6+6)});
+// bank sets never used on any day come first; after that AI writes new ones
+const freshBI=ex=>[...Array(NB).keys()].filter(i=>!ex.includes(i)&&!S.used[i]);
+function oldestBI(ex){const c=[...Array(NB).keys()].filter(i=>!ex.includes(i));c.sort((a,b)=>String(S.used[a]||"").localeCompare(String(S.used[b]||"")));return c[0]}
+// AI or older sets without Part 6/3/4 borrow them from a bank set
+const fill=s=>s.p6&&s.p3&&s.p4?s:(b=>({...s,p6:s.p6||b.p6,p3:s.p3||b.p3,p4:s.p4||b.p4}))(builtin(s.bi!==undefined?s.bi:hash(TODAY+(day().n||1))%NB));
+function todaySet(){
+  const d=day();
+  if(d.set)return d.set.bi!==undefined?builtin(d.set.bi):fill(d.set);
+  if(S.ai[TODAY])return fill(S.ai[TODAY]);
+  let k;
+  if(Object.keys(d.sec||{}).length)k=LEGACYK;
+  else{const f=freshBI([]);k=f.length?f[0]:oldestBI([])}
+  d.set={bi:k};S.used[k]=S.used[k]||TODAY;return builtin(k);
+}
+// every set done today: current + archived
+const setsOf=d=>d?[d.sec||{},...(d.arch||[]).map(a=>a.sec||{})]:[];
+const bestCount=d=>Math.max(0,...setsOf(d).map(s=>SECS.filter(x=>s[x.k]).length));
+function bestSec(d){const o={};setsOf(d).forEach(s=>SECS.forEach(x=>{const r=s[x.k];if(r&&(!o[x.k]||pct(r)>pct(o[x.k])))o[x.k]=r}));return o}
+function dayPct(d,k){const v=setsOf(d).map(s=>pct(s[k])).filter(p=>p!==null&&p!==undefined);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
+day().v=7;
+let SET=todaySet();
+let active=SECS.find(s=>!day().sec[s.k])?.k||"p5";
+let cur={};
+const fresh=()=>{cur={p5:{ans:{},start:0},p6:{ans:{},start:0},p34:{ans:{},plays:{}},p7:{ans:{},start:0},p2:{ans:{},plays:{}},dic:{inp:{},res:{},plays:{}},sh:{best:{},tries:{},self:{},live:"",hide:false}}};
+fresh();
+
+// ---------- speech ----------
+let TTS=null,DIC=null,RATE=S.rate||1,mic=null;
+function stopSpeak(){try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+async function say(lines,slow){
+  const r=Math.max(.7,Math.min(1.5,RATE*(slow?.8:1)));
+  stopSpeak();
+  if(TTS){try{await TTS.speak(lines.map(l=>({text:l.text,voice:l.voice,rate:r,language:"en"})));return}catch(e){if(e&&e.code==="not_granted")TTS=null;else return}}
+  if(!window.speechSynthesis){flash("이 브라우저에서는 음성을 재생할 수 없어요.");return}
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang="en-US";u.rate=r;const v=vs[({airy:0,rounded:1,buttery:2,glassy:3}[l.voice]||0)%Math.max(vs.length,1)];if(v)u.voice=v;speechSynthesis.speak(u)});
+}
+function flash(m){$("#aimsg").textContent=m;setTimeout(()=>{if($("#aimsg").textContent===m)$("#aimsg").textContent=""},4000)}
+
+// ---------- text compare ----------
+const NUMS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,hundred:100};
+const toks=w=>w.toLowerCase().replace(/[’‘]/g,"'").replace(/%/g," percent").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).map(t=>t.replace(/^'+|'+$/g,"")).filter(Boolean).map(t=>NUMS[t]!==undefined?String(NUMS[t]):t);
+function compare(target,said){
+  const words=target.split(/\s+/),T=[];words.forEach((w,wi)=>toks(w).forEach(t=>T.push({t,wi})));
+  const U=toks(said||""),n=T.length,m=U.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=T[i].t===U[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(T[i].t===U[j]){hit.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  const missW=new Set();T.forEach((x,k)=>{if(!hit.has(k))missW.add(x.wi)});
+  return{acc:n?Math.round(hit.size/n*100):0,html:words.map((w,k)=>missW.has(k)?`<span class="miss">${esc(w)}</span>`:esc(w)).join(" ")};
+}
+
+// ---------- render ----------
+const secScore=(k,r)=>!r?"—":(k==="dic"||k==="sh")?r.acc+"%":`${r.score}/${r.total}`;
+function renderCard(){
+  const d=day();
+  $("#card").innerHTML=SECS.map((s,i)=>{const r=d.sec[s.k];return`<button class="col ${r?"done":""} ${active===s.k?"on":""}" role="tab" aria-selected="${active===s.k}" data-sec="${s.k}">
+  <span class="lb">${s.n}</span><span class="ov">${r?"":i+1}</span><span class="ds">${s.d}</span><span class="sc">${secScore(s.k,r)}</span></button>`}).join("");
+  const n=d.n||1,ab=$("#ai");
+  $("#setlabel").innerHTML=`<b>오늘 세트 ${n}/${MAXSET}</b><span>${SET.src==="AI"?"AI가 새로 만든 문제":`기본 문제 ${SET.bi+1}번`}</span>${d.arch&&d.arch.length?`<span>지난 세트 ${d.arch.length}개 저장됨</span>`:""}<span>${freshBI([]).length?`안 푼 기본 세트 ${freshBI([]).length}개`:"기본 세트를 다 풀어서 이제 새 문제를 만들어요"}</span>`;
+  if(!ab.disabled){ab.hidden=n>=MAXSET;ab.textContent=`새 문제 세트 받기 (${MAXSET-n}세트 남음)`}
+  const dt=now.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  $("#date").textContent=dt;
+  $("#streak").textContent=streak();
+  {const wk=["일","월","화","수","목","금","토"];let w="";for(let i=6;i>=0;i--){const k=addDays(TODAY,-i),c=bestCount(S.days[k]),dt=new Date(now);dt.setDate(now.getDate()-i);w+=`<span class="${i===0?"t":""}" title="${k} ${c}/${need(S.days[k])}칸"><i style="--h:${Math.min(100,c/need(S.days[k])*100)}%"></i>${wk[dt.getDay()]}</span>`}$("#week").innerHTML=w}
+  document.querySelectorAll(".speed button").forEach(b=>b.classList.toggle("on",+b.dataset.r===RATE));
+}
+const need=d=>d&&!d.v?5:SECS.length;
+const complete=k=>!!S.days[k]&&bestCount(S.days[k])>=need(S.days[k]);
+function streak(){let n=0;const d=new Date(now);if(!complete(TODAY))d.setDate(d.getDate()-1);while(complete(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+// Part 6: the sentence around blank n, shown as the question (and saved in wrong notes)
+function p6q(text,n,it){const parts=text.split(/\n+/).flatMap(x=>x.trim().split(/(?<=[.!?])\s+/)).filter(Boolean),i=parts.findIndex(p=>p.includes("{"+n+"}"));if(i<0)return"("+n+")";
+  const ins=it.o.every(o=>/[.!?]$/.test(o.trim())),s=ins?(i>0?parts[i-1]+" ":"")+"{"+n+"}":parts[i];
+  return s.replace("{"+n+"}","("+n+") _______").replace(/\{\d\}/g,"_______")}
+const blanks=t=>esc(t).replace(/\{(\d)\}/g,'<mark class="bl">($1) _______</mark>');
+const SPK={W:"여자",M:"남자",M2:"남자 2",N:""};
+function listenBox(w,c,r){const g=SET["p"+w],n=c.plays&&c.plays[w],op=c.open&&c.open[w];
+  return`<div class="lbox"><p class="lh">Part ${w} ${w===3?"대화":"담화"}${g.title?`<span>${esc(g.title)}</span>`:""}</p>
+  <div class="row"><button class="ic" data-act="p34play" data-w="${w}">${ICON.play}${n?"다시 듣기":w===3?"대화 듣기":"담화 듣기"}</button><button class="ic" data-act="p34text" data-w="${w}" aria-expanded="${!!op}">${op?"지문 닫기":"지문 보기"}</button>${n?`<span class="cnt">${n}번 들음</span>`:""}</div>
+  ${op?`<div class="script">${g.lines.map(l=>`<p>${SPK[l.s]?`<b>${SPK[l.s]}</b>`:""}${esc(l.t)}</p>`).join("")}</div>`:""}</div>`}
+function mcItems(k){
+  if(k==="p5")return SET.p5.map((it,i)=>({...it,...shuf(it,TODAY+SET.src+k+i)}));
+  if(k==="p7")return SET.p7.qs.map((it,i)=>({...it,...shuf(it,TODAY+SET.src+k+i)}));
+  if(k==="p6")return SET.p6.qs.map((it,i)=>({...it,q:p6q(SET.p6.text,i+1,it),...shuf(it,TODAY+SET.src+k+i)}));
+  if(k==="p34")return[...SET.p3.qs,...SET.p4.qs].map((it,i)=>({...it,...shuf(it,TODAY+SET.src+k+i)}));
+  return SET.p2.map((it,i)=>({...it,...shuf(it,TODAY+SET.src+k+i)}));
+}
+function renderMC(k){
+  const sec=SECS.find(s=>s.k===k),r=day().sec[k],items=mcItems(k),c=cur[k],ans=r?r.ans:c.ans,L=k==="p2"?"ABC":"ABCD";
+  let h=head(sec,r);
+  if(k==="p7")h+=`<div class="passage"><b>${esc(SET.p7.title)}</b>${esc(SET.p7.text)}</div>`;
+  if(k==="p6")h+=`<div class="passage"><b>${esc(SET.p6.title)}</b>${blanks(SET.p6.text)}</div>`;
+  h+=items.map((it,i)=>{
+    const my=ans[i],shown=r||(k==="p2"&&my!==undefined);
+    const qt=k==="p2"?(my!==undefined||r?esc(it.q):"질문을 듣고 알맞은 응답을 고르세요"):esc(it.q);
+    const play=k==="p2"?`<div class="row" style="margin-bottom:10px"><button class="ic" data-act="p2play" data-i="${i}">${ICON.play}${c.plays&&c.plays[i]?"다시 듣기":"문제 듣기"}</button></div>`:"";
+    const opts=it.o.map((t,j)=>{let cl="";if(shown){if(j===it.a)cl="right";else if(j===my)cl="wrong"}else if(j===my)cl="pick";
+      const txt=k==="p2"&&!shown?"":esc(t);
+      return`<button class="opt ${cl} ${shown&&j===my?"pick":""}" data-act="pick" data-i="${i}" data-j="${j}" ${shown?"disabled":""}><span class="bub">${L[j]}</span><span>${txt}</span></button>`}).join("");
+    const lb=k==="p34"&&(i===0||i===SET.p3.qs.length)?listenBox(i?4:3,c,r):"",long=it.o.some(t=>t.length>30)?" long":"";
+    return`${lb}<div class="q"><p class="qt"><span class="num">${i+1}</span>${qt}</p>${play}<div class="opts${long}">${opts}</div>${shown?`<p class="ex"><b>정답 ${L[it.a]}</b> ${esc(it.ex)}</p>`:""}</div>`}).join("");
+  if(!r&&k!=="p2"){const all=items.every((_,i)=>ans[i]!==undefined);h+=`<div class="act"><button class="main" data-act="grade" ${all?"":"disabled"}>채점하기</button><span class="cnt">${Object.keys(ans).length}/${items.length} 마킹</span></div>`}
+  return h;
+}
+function head(sec,r){
+  const t=sec.tgt?`<span class="timer" id="timer">${r?fmt(r.sec)+" 걸림":fmt(0)} / 목표 ${fmt(sec.tgt)}</span>`:"";
+  let h=`<div class="ph"><h2>${sec.n} <small>${sec.d}</small></h2>${t}</div><p class="tip">${sec.tip}</p>`;
+  if(r)h+=`<div class="donebox"><span><b>오늘 완료</b> ${secScore(sec.k,r)}${r.sec?", "+fmt(r.sec)+" 걸림":""}</span><button class="pill" data-act="redo">다시 풀기</button></div>`;
+  return h;
+}
+const fmt=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
+function renderDic(){
+  const sec=SECS.find(s=>s.k==="dic"),r=day().sec.dic,c=cur.dic;let h=head(sec,r);
+  h+=SET.dic.map((s,i)=>{const res=r?r.res[i]:c.res[i];
+    return`<div class="q"><div class="row"><span class="num">${i+1}</span><button class="ic" data-act="say" data-t="dic" data-i="${i}">${ICON.play}듣기</button><button class="ic" data-act="say" data-t="dic" data-i="${i}" data-slow="1">천천히</button><span class="cnt">${c.plays[i]||0}번 들음</span></div>
+    ${res?`<p class="diff">${res.html}</p><p class="ko">내가 쓴 것: ${esc(res.inp||"(빈칸)")}</p><p class="ko">${esc(s.ko)} <span class="acc">${res.acc}%</span></p>`
+    :`<textarea data-inp="${i}" aria-label="${i+1}번 받아쓰기" placeholder="들리는 대로 적어보세요" autocomplete="off" spellcheck="false">${esc(c.inp[i]||"")}</textarea><div class="act" style="margin-top:8px"><button class="pill" data-act="dcheck" data-i="${i}">채점</button></div>`}</div>`}).join("");
+  if(!r){const all=SET.dic.every((_,i)=>c.res[i]);h+=`<div class="act"><button class="main" data-act="dfinish" ${all?"":"disabled"}>받아쓰기 완료</button></div>`}
+  return h;
+}
+function renderSh(){
+  const sec=SECS.find(s=>s.k==="sh"),r=day().sec.sh,c=cur.sh;let h=head(sec,r);
+  h+=`<label class="chk"><input type="checkbox" data-act="hide" ${c.hide?"checked":""}> 스크립트 가리기 (익숙해지면 켜세요)</label>`;
+  h+=SET.sh.map((s,i)=>{const best=r?r.best[i]:c.best[i],tries=c.tries[i]||0,self=c.self[i]||0,live=mic&&mic.i===i;
+    const micBtn=DIC?`<button class="ic rec ${live?"live":""}" data-act="mic" data-i="${i}">${ICON.mic}${live?"말하는 중, 눌러서 끝내기":"따라 말하기"}</button>`
+      :`<button class="ic rec" data-act="self" data-i="${i}">${ICON.mic}따라 말했어요 ${self}/3</button>`;
+    return`<div class="q"><p class="sent ${c.hide&&!r?"hide":""}">${esc(s.en)}</p><p class="ko">${esc(s.ko)}</p>
+    <div class="row" style="margin-top:10px"><button class="ic" data-act="say" data-t="sh" data-i="${i}">${ICON.play}듣기</button>${r?"":micBtn}
+    ${best!==undefined?`<span class="cnt">최고 <b class="acc">${best}%</b>${DIC&&!r?`, ${tries}회`:""}</span>`:""}</div>
+    ${live?`<p class="live-t">${esc(c.live)||"듣고 있어요…"}</p>`:c.last&&c.last.i===i?`<p class="diff">${c.last.html}</p>`:""}</div>`}).join("");
+  if(!r){const all=SET.sh.every((_,i)=>DIC?c.best[i]!==undefined:(c.self[i]||0)>=3);h+=`<div class="act"><button class="main" data-act="sfinish" ${all?"":"disabled"}>쉐도잉 완료</button>${DIC?"":'<span class="cnt">이 화면에서는 음성 인식이 안 돼요. 3번씩 따라 말하고 체크하세요.</span>'}</div>`}
+  return h;
+}
+function renderPanel(){
+  const k=active;$("#panel").innerHTML=k==="dic"?renderDic():k==="sh"?renderSh():renderMC(k);
+}
+function renderRec(){
+  const wd=["일","월","화","수","목","금","토"],start=new Date(now);start.setDate(start.getDate()-27-((start.getDay()+7-now.getDay())%7));
+  let h="";const first=new Date(now);first.setDate(first.getDate()-27);
+  for(let i=0;i<7;i++)h+=`<span class="wd">${wd[(first.getDay()+i)%7]}</span>`;
+  for(let i=0;i<28;i++){const d=new Date(first);d.setDate(first.getDate()+i);const k=keyOf(d),n=bestCount(S.days[k]);
+    const nd=need(S.days[k]);h+=`<span class="d ${n>=nd?"f":n?"p":""} ${k===TODAY?"t":""}" style="--h:${Math.min(100,n/nd*100)}%" title="${k} ${n}/${nd}칸">${d.getDate()}</span>`}
+  $("#cal").innerHTML=h;
+  const last=[];for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);const x=S.days[keyOf(d)];if(x)last.push(x)}
+  $("#bars").innerHTML=`<p class="cnt" style="margin:0">최근 7일 평균</p>`+SECS.map(s=>{const v=last.map(x=>dayPct(x,s.k)).filter(p=>p!==null);
+    const a=v.length?Math.round(v.reduce((p,q)=>p+q,0)/v.length):null;return`<div class="bar"><span>${s.n}</span><i><b style="width:${a||0}%"></b></i><span>${a===null?"—":a+"%"}</span></div>`}).join("");
+  const act=S.notes.filter(n=>!n.mast);
+  $("#notes").innerHTML=act.length?act.slice(0,30).map(n=>{const L="ABCD";return`<div class="note"><p>${esc(n.q)}</p>
+    <p><span class="miss">내 답 ${esc(n.o[n.my]??"")}</span> 정답은 <b>${esc(n.o[n.a])}</b></p><p class="ko">${esc(n.ex)}</p>
+    <div class="meta"><span>${esc(n.n)}, ${esc(n.d)}</span><button class="x" data-act="delnote" data-id="${esc(n.id)}">외웠어요, 지우기</button></div></div>`}).join("")
+    :`<p class="empty">틀린 문제가 여기 모여요. 주말에 한 번씩 훑어보세요.</p>`;
+}
+function renderAll(){renderCard();renderPanel();renderRec();renderNav();if(VIEW==="words")renderWords();if(VIEW==="review")renderReview();if(VIEW==="dashboard")renderDash()}
+
+// ---------- actions ----------
+// 이에요/예요: last syllable (or digit as read in Korean) decides
+const jo=s=>{const c=s.slice(-1);if(/\d/.test(c))return"013678".includes(c)?"이에요":"예요";const x=c.charCodeAt(0)-0xAC00;return x>=0&&x<11172&&x%28?"이에요":"예요"};
+function record(k,res){const first=!(day().xs||[]).includes(k);day().sec[k]=res;if(first){(day().xs=day().xs||[]).push(k);addXP(10)}save();const nx=SECS.find(s=>!day().sec[s.k]);renderAll();evalPlan();if(nx){flash(`${SECS.find(s=>s.k===k).n} 완료. 다음은 ${nx.n}${jo(nx.n)}.`)}else flash("오늘 일곱 칸 모두 완료!")}
+function addNotes(k,items,ans){const n=SECS.find(s=>s.k===k).n;items.forEach((it,i)=>{if(ans[i]!==it.a)S.notes.unshift({id:TODAY+k+i+Math.random().toString(36).slice(2,6),d:TODAY,n,q:it.q,o:it.o,a:it.a,my:ans[i],ex:it.ex,box:0,due:TODAY})});S.notes=S.notes.slice(0,200)}
+function addSents(list,scores,limit){list.forEach((s,i)=>{if(scores[i]>=limit)return;const id="s"+hash(s.en);const ex=S.sents.find(x=>x.id===id);if(ex){ex.box=0;ex.due=addDays(TODAY,1);ex.acc=scores[i]}else S.sents.unshift({id,en:s.en,ko:s.ko,acc:scores[i],box:0,due:addDays(TODAY,1)})});S.sents=S.sents.slice(0,120)}
+let tick=null;
+function startTimer(k){const c=cur[k];if(c.start)return;c.start=Date.now();clearInterval(tick);tick=setInterval(()=>{const el=$("#timer"),sec=SECS.find(s=>s.k===active);if(!el||!cur[active].start||day().sec[active]){return}const s=Math.round((Date.now()-cur[active].start)/1000);el.textContent=`${fmt(s)} / 목표 ${fmt(sec.tgt)}`;el.classList.toggle("over",s>sec.tgt)},1000)}
+
+$("#card").addEventListener("click",e=>{const b=e.target.closest("[data-sec]");if(!b)return;active=b.dataset.sec;if(mic)DIC&&DIC.stop().catch(()=>{});renderCard();renderPanel();$("#panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+document.querySelector(".speed").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;RATE=+b.dataset.r;S.rate=RATE;save();renderCard()});
+$("#panel").addEventListener("input",e=>{const t=e.target.closest("[data-inp]");if(t)cur.dic.inp[t.dataset.inp]=t.value});
+$("#panel").addEventListener("change",e=>{if(e.target.dataset.act==="hide"){cur.sh.hide=e.target.checked;renderPanel()}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;const act=b.dataset.act,i=+b.dataset.i,k=active,c=cur[k];
+  if(act.startsWith("r-")){reviewAct(act,b);return}
+  if(act==="pick"){if(k!=="p2"&&k!=="p34")startTimer(k);c.ans[i]=+b.dataset.j;
+    if(k==="p2"){const items=mcItems("p2");if(items.every((_,x)=>c.ans[x]!==undefined)){const sc=items.filter((it,x)=>c.ans[x]===it.a).length;addNotes("p2",items,c.ans);record("p2",{score:sc,total:items.length,ans:{...c.ans}});return}}
+    renderPanel();return}
+  if(act==="grade"){const items=mcItems(k),sc=items.filter((it,x)=>c.ans[x]===it.a).length,sec=Math.round((Date.now()-(c.start||Date.now()))/1000);addNotes(k,items,c.ans);clearInterval(tick);record(k,{score:sc,total:items.length,sec,ans:{...c.ans}});return}
+  if(act==="redo"){delete day().sec[k];const f=cur;fresh();cur={...f,[k]:cur[k]};save();renderAll();return}
+  if(act==="p34text"){const w=+b.dataset.w;c.open=c.open||{};c.open[w]=!c.open[w];renderPanel();return}
+  if(act==="p34play"){const w=+b.dataset.w,g=SET["p"+w],V={W:"airy",M:"rounded",M2:"buttery",N:"glassy"};c.plays[w]=(c.plays[w]||0)+1;renderPanel();say(g.lines.map(l=>({text:l.t,voice:V[l.s]||"rounded"})));return}
+  if(act==="p2play"){const it=mcItems("p2")[i];c.plays[i]=(c.plays[i]||0)+1;b.lastChild.textContent="다시 듣기";say([{text:it.q,voice:"airy"},...it.o.map((t,j)=>({text:"ABC"[j]+". "+t,voice:"rounded"}))]);return}
+  if(act==="say"){const s=SET[b.dataset.t][i];if(b.dataset.t==="dic"){cur.dic.plays[i]=(cur.dic.plays[i]||0)+1;const cn=b.parentNode.querySelector(".cnt");if(cn)cn.textContent=cur.dic.plays[i]+"번 들음"}say([{text:s.en,voice:"rounded"}],!!b.dataset.slow);return}
+  if(act==="dcheck"){const s=SET.dic[i],inp=cur.dic.inp[i]||"";cur.dic.res[i]={...compare(s.en,inp),inp};renderPanel();return}
+  if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
+  if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
+  if(act==="mic"){if(!DIC)return;
+    if(mic&&mic.i===i){DIC.stop().catch(()=>{});return}
+    if(mic){DIC.stop().catch(()=>{})}
+    stopSpeak();mic={i,final:"",partial:""};cur.sh.live="";
+    DIC.start().catch(err=>{mic=null;if(err&&err.code==="not_granted"){DIC=null;flash("마이크 사용이 꺼져 있어요. 직접 따라 말하고 체크하세요.")}else flash("음성 인식을 시작하지 못했어요. 다시 눌러 주세요.");renderPanel()});
+    renderPanel();return}
+  if(act==="sfinish"){const best=SET.sh.map((_,x)=>cur.sh.best[x]||0);if(DIC)addSents(SET.sh,best,85);record("sh",{acc:Math.round(best.reduce((p,q)=>p+q,0)/best.length),best});return}
+  if(act==="delnote"){S.notes=S.notes.filter(n=>n.id!==b.dataset.id);save();renderRec();return}
+});
+function finishMic(){if(!mic)return;const i=mic.i,said=(mic.final+" "+mic.partial).trim();mic=null;
+  if(said){const r=compare(SET.sh[i].en,said);cur.sh.tries[i]=(cur.sh.tries[i]||0)+1;cur.sh.best[i]=Math.max(cur.sh.best[i]||0,r.acc);cur.sh.last={i,html:r.html+` <span class="acc">${r.acc}%</span>`}}
+  else cur.sh.last={i,html:'<span class="cnt">목소리가 인식되지 않았어요. 다시 해 보세요.</span>'};
+  if(active==="sh")renderPanel()}
+
+// ---------- word popup (drag a word) + word book ----------
+const wid=w=>"w"+hash(w.toLowerCase());
+const findW=w=>S.words.find(x=>x.id===wid(w));
+const dictN=w=>"https://en.dict.naver.com/#/search?query="+encodeURIComponent(w);
+const dictG=w=>"https://www.google.com/search?q="+encodeURIComponent(w+" 뜻");
+const dlinks=w=>`<span class="dlinks"><a class="dlink nv" href="${esc(dictN(w))}" target="_blank" rel="noopener">네이버 사전</a><a class="dlink gg" href="${esc(dictG(w))}" target="_blank" rel="noopener">구글 사전</a></span>`;
+const MEAN={};
+async function lookup(w,ctx){const k=w.toLowerCase();if(MEAN[k])return MEAN[k];if(!SAMPLE)return null;
+  try{const x=await SAMPLE.json(`A Korean TOEIC learner selected the English word or phrase "${w}"${ctx?` in this sentence: "${ctx}"`:""}. Return ONLY JSON {"pos":"Korean part-of-speech label such as 명사, 동사, 형용사, 부사, 전치사, 접속사 or 구","ko":"1 to 3 short Korean meanings separated by commas, the meaning used in the sentence first"}`,{modelTier:"default"});
+    if(x&&typeof x.ko==="string"){MEAN[k]={ko:x.ko.slice(0,80),pos:typeof x.pos==="string"?x.pos.slice(0,12):""};return MEAN[k]}}catch(e){if(e&&e.code==="not_granted")SAMPLE=null}
+  return null}
+function ctxOf(node,w){let el=node&&(node.nodeType===1?node:node.parentElement);if(!el)return"";
+  el=el.closest("p,li,.passage,.qt,.opt,.script p,.sent,.wctx")||el;
+  const cl=el.cloneNode(true);cl.querySelectorAll(".num,.bub").forEach(x=>x.remove());
+  const t=cl.textContent.trim(),re=new RegExp("\\b"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+  const s=(t.split(/\n+|(?<=[.!?])\s+/).find(x=>re.test(x))||t).replace(/\s+/g," ").trim();return s.length>220?s.slice(0,220)+"…":s}
+const mark=(t,w)=>{const re=new RegExp("\\b("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","ig");return esc(t).replace(re,'<mark class="bl">$1</mark>')};
+let POP=null;
+function hidePop(){const p=$("#wpop");if(!p.hidden){p.hidden=true;POP=null}}
+function showPop(w,ctx,rect){
+  const p=$("#wpop"),have=findW(w);POP={w,ctx};
+  p.innerHTML=`<button class="wx" data-act="wclose" aria-label="닫기">×</button><p class="ww">${esc(w)}</p><p class="wp" id="wpos">${have&&have.pos?esc(have.pos):""}</p>
+  <input class="win" id="wmean" placeholder="${SAMPLE?"뜻 찾는 중…":"뜻을 적어두세요 (사전에서 확인)"}" value="${esc(have?have.ko:"")}" aria-label="뜻" autocomplete="off">
+  <div class="wact"><button class="main" data-act="wsave">${have?"뜻 고쳐서 저장":"단어장에 추가"}</button>${dlinks(w)}</div>`;
+  p.hidden=false;
+  if(!matchMedia("(max-width:599px)").matches){const W=p.offsetWidth,H=p.offsetHeight;
+    let x=rect.left+scrollX+rect.width/2-W/2;x=Math.max(scrollX+12,Math.min(x,scrollX+innerWidth-W-12));
+    let y=rect.bottom+scrollY+10;if(rect.bottom+H+20>innerHeight&&rect.top>H+80)y=rect.top+scrollY-H-10;
+    p.style.left=x+"px";p.style.top=y+"px"}
+  if(!have||!have.ko)lookup(w,ctx).then(m=>{if(!POP||POP.w!==w)return;const i=$("#wmean");
+    if(m){if(i&&!i.value)i.value=m.ko;$("#wpos").textContent=m.pos;POP.pos=m.pos}else if(i)i.placeholder="뜻을 적어두세요 (사전에서 확인)"})}
+function addWord(w,ko,ctx,pos){const id=wid(w),now=Date.now(),ex=S.words.find(x=>x.id===id);delete S.wdel[id];
+  if(ex){ex.ko=ko||ex.ko;if(pos)ex.pos=pos;if(ctx&&!ex.ctx)ex.ctx=ctx;ex.u=now}
+  else S.words.unshift({id,w,ko:ko||"",pos:pos||"",ctx:ctx||"",d:TODAY,t:now,u:now,box:0,due:TODAY,mast:false});
+  save();if(VIEW==="words")renderWords()}
+let selT=null;
+document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(()=>{
+  const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return;const a=s.anchorNode,el=a&&(a.nodeType===1?a:a.parentElement);
+  if(!el||el.closest("#wpop,input,textarea,.tabs,.brand"))return;
+  const t=s.toString().replace(/[’‘]/g,"'").replace(/\s+/g," ").trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");
+  if(!t||t.length>40||!/^[A-Za-z][A-Za-z'\-]*( [A-Za-z'\-]+){0,3}$/.test(t))return;
+  if(POP&&POP.w===t)return;
+  showPop(t,ctxOf(a,t),s.getRangeAt(0).getBoundingClientRect())},350)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("#wpop"))hidePop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop()});
+$("#wpop").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="wmean"){e.preventDefault();$("#wpop [data-act=wsave]").click()}});
+$("#wpop").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;
+  if(b.dataset.act==="wclose"){hidePop();return}
+  if(b.dataset.act==="wsave"&&POP){const had=!!findW(POP.w);addWord(POP.w,$("#wmean").value.trim(),POP.ctx,POP.pos);
+    b.textContent=had?"저장했어요":"단어장에 넣었어요";b.disabled=true;getSelection().removeAllRanges();
+    toast(had?`"${POP.w}" 뜻을 고쳤어요`:`"${POP.w}" 단어장에 넣었어요`);setTimeout(hidePop,900)}});
+
+// word book
+let WF="all",WQ="",FCOPEN=false;
+const dueW=()=>S.words.filter(w=>!w.mast&&w.due<=TODAY);
+function renderWords(){
+  const n=S.words.length,m=S.words.filter(w=>w.mast).length,due=dueW();
+  $("#wsub").textContent=n?`저장한 단어 ${n}개, 외운 단어 ${m}개. 오늘 외울 단어는 ${due.length}개예요.`:"문제를 풀다가 모르는 단어를 드래그하면 뜻과 함께 여기 모여요.";
+  const f=due[0];let c;
+  if(!n)c=`<p class="fm">아직 저장한 단어가 없어요.</p><p class="fhint">오늘 루틴의 지문이나 문제에서 모르는 단어를 드래그(휴대폰은 길게 누르기)하면 단어장에 넣을 수 있어요.</p><div class="row"><a class="pill" href="#today" style="text-decoration:none;display:inline-flex;align-items:center">오늘 루틴으로</a></div>`;
+  else if(!f){const nx=S.words.filter(w=>!w.mast).map(w=>w.due).sort()[0];
+    c=`<p class="fm">오늘 외울 단어를 다 봤어요.</p><p class="fhint">${nx?`다음 단어는 ${+nx.slice(5,7)}월 ${+nx.slice(8)}일에 다시 나와요.`:"저장한 단어를 모두 외웠어요."}</p>`}
+  else c=`<p class="fhint">${due.length}개 남음</p><p class="fw">${esc(f.w)}</p>${f.ctx?`<p class="fctx">${mark(f.ctx,f.w)}</p>`:""}
+    ${FCOPEN?`<p class="fm">${esc(f.ko||"뜻을 아직 안 적었어요")}</p><p class="fhint">${esc(f.pos||"")}</p>
+    <div class="row"><button class="main" data-act="wok" data-id="${f.id}">외웠어요</button><button class="pill" data-act="wno" data-id="${f.id}">다시 볼게요</button></div>`
+    :`<div class="row"><button class="main" data-act="wshow">뜻 보기</button>${dlinks(f.w)}</div>`}`;
+  $("#fc").innerHTML=c;
+  const segs=[["all","전체",n],["learn","외우는 중",n-m],["mast","외운 단어",m]];
+  $("#wseg").innerHTML=segs.map(([k,l,x])=>`<button class="${WF===k?"on":""}" data-wf="${k}" aria-pressed="${WF===k}">${l} ${x}</button>`).join("");
+  const q=WQ.toLowerCase(),list=S.words.filter(w=>(WF==="all"||(WF==="mast")===!!w.mast)&&(!q||w.w.toLowerCase().includes(q)||(w.ko||"").includes(WQ)));
+  $("#wlist").innerHTML=list.length?list.map(w=>`<div class="wrow ${w.mast?"m":""}"><div class="w1">${esc(w.w)}<small>${esc(w.pos||"")}${w.mast?' <span class="badge">외움</span>':""}</small></div>
+    <input class="win wm" data-wm="${w.id}" value="${esc(w.ko)}" placeholder="뜻 적기" aria-label="${esc(w.w)} 뜻">
+    <div class="wr">${dlinks(w.w)}<button class="del" data-act="wdel" data-id="${w.id}" aria-label="${esc(w.w)} 지우기">지우기</button></div>
+    ${w.ctx?`<p class="wctx">${mark(w.ctx,w.w)}</p>`:""}</div>`).join("")
+    :`<p class="empty">${n?"찾는 단어가 없어요.":"저장한 단어가 여기 쌓여요."}</p>`}
+$("#v-words").addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-wf]");if(!b)return;
+  if(b.dataset.wf){WF=b.dataset.wf;renderWords();return}
+  const a=b.dataset.act,w=S.words.find(x=>x.id===b.dataset.id);
+  if(a==="wshow"){FCOPEN=true;renderWords();return}
+  if(a==="wok"&&w){w.box=(w.box||0)+1;w.u=Date.now();if(w.box>=3)w.mast=true;else w.due=addDays(TODAY,[0,2,5][w.box]);addXP(2);FCOPEN=false;save();renderWords();return}
+  if(a==="wno"&&w){w.box=0;w.due=addDays(TODAY,1);w.u=Date.now();FCOPEN=false;save();renderWords();return}
+  if(a==="wdel"&&w){S.words=S.words.filter(x=>x!==w);S.wdel[w.id]=1;save();renderWords();toast(`"${w.w}" 단어장에서 지웠어요`)}});
+$("#wlist").addEventListener("change",e=>{const i=e.target.closest("[data-wm]");if(!i)return;const w=S.words.find(x=>x.id===i.dataset.wm);if(w){w.ko=i.value.trim();w.u=Date.now();save()}});
+$("#wq").addEventListener("input",e=>{WQ=e.target.value.trim();renderWords();$("#wq").focus()});
+$("#wadd").addEventListener("submit",async e=>{e.preventDefault();const i=$("#wnew"),w=i.value.trim().replace(/\s+/g," ");
+  if(!/^[A-Za-z][A-Za-z'\- ]{0,39}$/.test(w)){toast("영어 단어나 짧은 표현을 적어 주세요");return}
+  i.value="";addWord(w,"","","");const m=await lookup(w,"");if(m){const x=findW(w);if(x&&!x.ko){x.ko=m.ko;x.pos=m.pos;x.u=Date.now();save();if(VIEW==="words")renderWords()}}});
+
+// ---------- AI set ----------
+function valid(x){const mc=(it,n)=>it&&typeof it.q==="string"&&Array.isArray(it.o)&&it.o.length===n&&it.o.every(s=>typeof s==="string")&&Number.isInteger(it.a)&&it.a>=0&&it.a<n&&typeof it.ex==="string";
+  const sn=s=>s&&typeof s.en==="string"&&typeof s.ko==="string";
+  const l=g=>g&&Array.isArray(g.lines)&&g.lines.length>=2&&g.lines.every(z=>z&&typeof z.t==="string"&&typeof z.s==="string")&&Array.isArray(g.qs)&&g.qs.length===3&&g.qs.every(it=>mc(it,4));
+  if(x){if(!(x.p6&&typeof x.p6.text==="string"&&Array.isArray(x.p6.qs)&&x.p6.qs.length===4&&x.p6.qs.every((it,i)=>mc({...it,q:""},4)&&x.p6.text.includes("{"+(i+1)+"}"))))delete x.p6;
+    if(!l(x.p3))delete x.p3;if(!l(x.p4))delete x.p4;if(x.p3)x.p3.lines.forEach(z=>{if(!SPK.hasOwnProperty(z.s)||z.s==="N")z.s="M"});if(x.p4)x.p4.lines.forEach(z=>z.s="N")}
+  return x&&Array.isArray(x.p5)&&x.p5.length===8&&x.p5.every(it=>mc(it,4))&&x.p7&&typeof x.p7.text==="string"&&Array.isArray(x.p7.qs)&&x.p7.qs.length===3&&x.p7.qs.every(it=>mc(it,4))
+    &&Array.isArray(x.p2)&&x.p2.length===4&&x.p2.every(it=>mc(it,3))&&Array.isArray(x.dic)&&x.dic.length===3&&x.dic.every(sn)&&Array.isArray(x.sh)&&x.sh.length===3&&x.sh.every(sn)}
+let SAMPLE=null;
+async function newSet(){
+  const d=day(),n=d.n||1,btn=$("#ai");if(n>=MAXSET||btn.disabled)return;
+  const ex=(d.arch||[]).map(a=>a.bi).concat(SET.bi).filter(v=>v!==undefined),f=freshBI(ex);
+  let x=null,next=null,note="";
+  if(f.length)next={bi:f[0]};
+  else{
+    if(SAMPLE){btn.disabled=true;btn.textContent="새 문제 만드는 중… (30초쯤)";x=await genAI(SAMPLE);btn.disabled=false;if(x)next=x}
+    if(!next){const k=oldestBI(ex);if(k===undefined){flash("오늘 받을 수 있는 세트를 모두 받았어요.");renderCard();return}
+      next={bi:k};note=SAMPLE?" 새 문제를 만들지 못해서 예전 기본 세트를 다시 가져왔어요.":" 기본 세트를 모두 풀어서 예전 세트를 다시 가져왔어요."}}
+  if(next.bi!==undefined)S.used[next.bi]=TODAY;
+  (d.arch=d.arch||[]).push({src:SET.src,bi:SET.bi,qs:SET.p5.map(q=>q.q),sec:d.sec||{}});
+  d.sec={};d.xs=[];d.n=n+1;d.set=next;
+  for(const [k,o] of Object.entries(S.days))if(k<addDays(TODAY,-3)&&o.set&&o.set.bi===undefined)o.set={bi:0,old:1};
+  SET=todaySet();fresh();active="p5";save();renderAll();
+  flash(`세트 ${n+1}/${MAXSET} 준비 완료.${x?" 문제은행 스타일로 새로 만든 문제예요.":""}${note}`);
+}
+async function genAI(sample){
+  const d=day(),prev=(d.arch||[]).flatMap(a=>a.qs||[]).concat(SET.p5.map(q=>q.q)).slice(-40).join(" | ");
+  const r=rng(hash(TODAY+"ex"+(d.n||1))),pick=a=>a[Math.floor(r()*a.length)],strip=({q,o,a,ex})=>({q,o,a,ex});
+  const exm=JSON.stringify({p5:[pick(P5),pick(P5),pick(P5)].map(strip),p2:[pick(P2),pick(P2)].map(strip),p7:(({title,text,qs})=>({title,text,qs:qs.slice(0,1).map(strip)}))(pick(P7)),sentence:pick(SN),p6:(({title,text,qs})=>({title,text,qs}))(pick(P6)),p3:(({lines,qs})=>({lines,qs:qs.slice(0,1)}))(pick(P3)),p4:(({title,lines,qs})=>({title,lines,qs:qs.slice(0,1)}))(pick(P4))});
+  const prompt=`You write ORIGINAL TOEIC-style practice items (never reproduce real ETS test questions) for a Korean learner whose last score was LC 400, RC 300, aiming for 900. Use real TOEIC difficulty, a little above the learner's level. Settings: offices, hiring, shipping, travel, retail, events, finance, facilities. Today is ${TODAY}.
+Match the style, length, difficulty and Korean explanation tone of these items from the learner's question bank, but write completely new content (new sentences, names, companies and situations): ${exm}
+Avoid repeating these earlier Part 5 sentences: ${prev||"none"}.
+Return ONLY JSON with exactly this shape:
+{"p5":[8 x {"q":"sentence with ------- for the blank","o":[4 options],"a":index of correct option 0-3,"ex":"Korean explanation, 1-2 short sentences, naming the grammar point"}],
+"p7":{"title":"passage type such as Email, Notice, Article, Text message chain","text":"passage of 130-180 words, use \\n for line breaks","qs":[3 x {"q","o":[4],"a","ex":"Korean explanation pointing to the evidence"}]},
+"p6":{"title":"Email, Notice, Memo, Letter or Article","text":"passage of 120-160 words with exactly four blanks written {1} {2} {3} {4} in order, use \\n for line breaks","qs":[4 x {"o":[4 options],"a":0-3,"ex":"Korean explanation"}] - three blanks are word/phrase choices (word form, tense that depends on context, connector, vocabulary) and exactly one blank is a whole-sentence choice whose four options are complete sentences},
+"p3":{"lines":[6-8 x {"s":"M" or "W" or "M2","t":"one spoken turn"}],"qs":[3 x {"q","o":[4],"a","ex":"Korean explanation quoting the key line"}]},
+"p4":{"title":"Announcement, Telephone message, Radio broadcast, Tour, Meeting excerpt or Advertisement","lines":[4-6 x {"s":"N","t":"one or two sentences"}],"qs":[3 x {"q","o":[4],"a","ex":"Korean explanation"}]},
+"p2":[4 x {"q":"spoken question or statement","o":[3 spoken responses],"a":0-2,"ex":"Korean explanation of the trap"}],
+"dic":[3 x {"en":"one natural Part 3/4-style sentence, 10-16 words","ko":"Korean translation"}],
+"sh":[3 x {"en":"same style, different sentences","ko":"Korean translation"}]}
+Part 5: eight different points (word form, verb tense/voice, preposition vs conjunction, relative pronoun, comparison, vocabulary). Part 2: include at least one indirect correct answer and distractors that repeat or echo words from the question. Part 3/4: questions follow the real order (topic or purpose, detail, next action or implication); correct options paraphrase the audio. Vary the correct answer positions.`;
+  try{const x=await sample.json(prompt,{modelTier:"default"});
+    if(!valid(x))throw{code:"shape"};
+    x.src="AI";return x;
+  }catch(e){if(e&&e.code==="not_granted")SAMPLE=null;return null}
+}
+
+// ---------- XP, review, 2-week plan ----------
+const addDays=(k,n)=>{const [y,m,d]=k.split("-").map(Number);return keyOf(new Date(y,m-1,d+n))};
+function addXP(n){S.xp[TODAY]=(S.xp[TODAY]||0)+n}
+const totalXP=()=>Object.values(S.xp).reduce((a,b)=>a+b,0);
+const rvT=()=>S.rv[TODAY]||(S.rv[TODAY]={w:0,wt:0,s:0,st:0});
+const dueNotes=()=>S.notes.filter(n=>!n.mast&&(!n.due||n.due<=TODAY));
+const dueSents=()=>S.sents.filter(s=>!s.due||s.due<=TODAY);
+const pct=r=>r?(r.acc!==undefined?r.acc:Math.round(r.score/r.total*100)):null;
+const CHECK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAR='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.6L8 11.8 3.9 14.1l.9-4.6L1.4 6.3 6 5.7z" fill="currentColor"/></svg>';
+const PLAN=[
+{w:1,m:[["secs",3],["wrong",3]]},{w:1,m:[["routine"],["wrong",3]]},{w:1,m:[["routine"],["dic",70],["sent",2]]},
+{w:1,m:[["routine"],["p5",6],["wrong",5]]},{w:1,m:[["routine"],["sh",70],["p34",4]]},{w:1,m:[["routine"],["p7p"],["wrong",5]]},
+{w:1,chest:1,m:[["routine"],["wrong",8],["sent",3]]},
+{w:2,m:[["routine"],["p6",3],["wrong",5]]},{w:2,m:[["routine"],["dic",80],["sent",3]]},{w:2,m:[["routine"],["p2p"],["wrong",5]]},
+{w:2,m:[["routine"],["p34",5],["sent",4]]},{w:2,m:[["routine"],["p5",7],["p7p"]]},{w:2,m:[["routine"],["p6",4],["wrong",8]]},
+{w:2,chest:1,m:[["routine"],["p5",7],["wrong",10],["sent",5]]}];
+const UNITS={1:["1주차: 습관 만들기","매일 루틴하고 틀린 문제 다시 보기"],2:["2주차: 정확도 올리기","목표 기준을 높여서 다시 도전"]};
+function mInfo([t,n]){const d=bestSec(day()),R=rvT(),done=bestCount(day());
+  switch(t){
+  case"secs":return{l:`오늘 루틴 ${n}칸 칠하기`,c:Math.min(done,n),g:n,ok:done>=n,go:"today"};
+  case"routine":return{l:`오늘 루틴 ${SECS.length}칸 모두 칠하기`,c:done,g:SECS.length,ok:done>=SECS.length,go:"today"};
+  case"p5":return{l:`Part 5에서 ${n}/8 이상 맞히기`,ok:!!d.p5&&d.p5.score>=n,v:d.p5?`${d.p5.score}/8`:"",go:"today"};
+  case"p6":return{l:`Part 6에서 ${n}/4 이상 맞히기`,ok:!!d.p6&&d.p6.score>=n,v:d.p6?`${d.p6.score}/4`:"",go:"today"};
+  case"p34":return{l:`Part 3·4에서 ${n}/6 이상 맞히기`,ok:!!d.p34&&d.p34.score>=n,v:d.p34?`${d.p34.score}/6`:"",go:"today"};
+  case"p7p":return{l:"Part 7 만점 (3/3)",ok:!!d.p7&&d.p7.score===d.p7.total,v:d.p7?`${d.p7.score}/${d.p7.total}`:"",go:"today"};
+  case"p2p":return{l:"Part 2 만점 (4/4)",ok:!!d.p2&&d.p2.score===d.p2.total,v:d.p2?`${d.p2.score}/${d.p2.total}`:"",go:"today"};
+  case"dic":return{l:`받아쓰기 정확도 ${n}% 이상`,ok:!!d.dic&&d.dic.acc>=n,v:d.dic?d.dic.acc+"%":"",go:"today"};
+  case"sh":return{l:`쉐도잉 정확도 ${n}% 이상`,ok:!!d.sh&&d.sh.acc>=n,v:d.sh?d.sh.acc+"%":"",go:"today"};
+  case"wrong":{const none=!dueNotes().length;return{l:`오답 ${n}문제 다시 맞히기`,c:Math.min(R.w,n),g:n,ok:R.w>=n||(none&&done>=3),hint:none&&R.w<n?"남은 오답이 없으면 루틴 3칸 후 자동 통과":"",go:"w"}}
+  case"sent":{const none=!dueSents().length;return{l:`틀린 문장 ${n}개 다시 받아쓰기`,c:Math.min(R.s,n),g:n,ok:R.s>=n||(none&&done>=3),hint:none&&R.s<n?"남은 문장이 없으면 루틴 3칸 후 자동 통과":"",go:"s"}}}}
+const curNode=()=>{for(let n=1;n<=14;n++)if(!(S.plan.nodes[n]&&S.plan.nodes[n].done))return n;return 0};
+const unlocked=n=>n===1?!!S.plan.start:!!(S.plan.nodes[n-1]&&S.plan.nodes[n-1].done&&S.plan.nodes[n-1].done<TODAY);
+const doneCount=()=>Object.values(S.plan.nodes).filter(x=>x&&x.done).length;
+function evalPlan(){
+  if(!S.plan.start)return;const n=curNode();if(!n||!unlocked(n))return;
+  const node=S.plan.nodes[n]||(S.plan.nodes[n]={m:[]}),got=[];
+  PLAN[n-1].m.forEach((m,i)=>{if(!node.m[i]&&mInfo(m).ok){node.m[i]=TODAY;addXP(10);got.push(mInfo(m).l)}});
+  if(!got.length)return;
+  const all=PLAN[n-1].m.every((_,i)=>node.m[i]);
+  if(all){node.done=TODAY;const bonus=PLAN[n-1].chest?50:20;addXP(bonus)}
+  save();renderNav();if(VIEW==="review")renderReview();if(VIEW==="dashboard")renderDash();
+  if(all)celebrate(n===14?"2주 플랜 완주!":`Day ${n} 완료!`,`미션 +${got.length*10} XP, 완료 보너스 +${PLAN[n-1].chest?50:20} XP.${n<14?" 다음 단계는 내일 열려요.":""}`);
+  else toast(`미션 달성: ${got.join(", ")} (+${got.length*10} XP)`);
+}
+let tt=null;function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),3000)}
+function celebrate(t,s){
+  const el=document.createElement("div");el.className="cele";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
+  let c="";if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const cols=["#d33b30","#1f9d63","#2f6fdb","#f2b705","#ff8fb1"];for(let i=0;i<40;i++)c+=`<span class="conf" style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.8).toFixed(2)}s"></span>`}
+  el.innerHTML=c+`<div class="box"><div class="big">${CHECK}</div><h3>${esc(t)}</h3><p>${esc(s)}</p><button class="main" data-act="r-close">계속하기</button></div>`;
+  document.body.appendChild(el);el.querySelector("button").focus();
+}
+let SEL=0,DR=null;
+function renderReview(){
+  const P=S.plan,started=!!P.start,cn=curNode();if(!SEL)SEL=cn||14;
+  $("#rsub").textContent=started?`${P.start}에 시작해서 ${doneCount()}/14단계를 끝냈어요. 오늘 다시 볼 오답 ${dueNotes().length}개, 문장 ${dueSents().length}개.`
+    :"하루에 한 단계씩 진행해요. 루틴과 복습을 하면 미션이 자동으로 체크되고, 모두 달성하면 다음 날 새 단계가 열려요.";
+  const X=[0,56,84,56,0,-56,-84];let h="";
+  [1,2].forEach(w=>{h+=`<div class="unit ${w===2?"w2":""}"><b>${UNITS[w][0]}</b><span>${UNITS[w][1]}</span></div>`;
+    for(let k=0;k<7;k++){const n=(w-1)*7+k+1,nd=P.nodes[n],done=nd&&nd.done,cur=started&&n===cn,pl=PLAN[n-1];
+      const inner=done?CHECK:pl.chest?STAR:n;
+      const bub=cur?`<span class="bubble">${unlocked(n)?"오늘 미션":"내일 열려요"}</span>`:"";
+      h+=`<button class="node ${done?"done":""} ${cur?"cur":""} ${pl.chest?"chest":""} ${SEL===n?"sel":""}" style="--x:${X[k]}px" data-act="r-node" data-n="${n}" aria-label="Day ${n}${done?" 완료":cur?" 진행 중":""}">${bub}${inner}</button>`}});
+  $("#path").innerHTML=h;
+  // mission card
+  const n=SEL,nd=P.nodes[n]||{m:[]},pl=PLAN[n-1],live=started&&n===cn&&unlocked(n);
+  const items=pl.m.map((m,i)=>{const inf=mInfo(m),ok=!!nd.m[i];
+    const pg=ok?(nd.m[i]===TODAY?"오늘 달성":nd.m[i].slice(5).replace("-","/")+" 달성"):live?(inf.g?`${inf.c}/${inf.g}`:inf.v||""):"";
+    const go=live&&!ok?`<button class="pill" style="min-height:36px;padding:4px 12px" data-act="${inf.go==="today"?"r-go":"r-"+inf.go}">하러 가기</button>`:"";
+    return`<li class="${ok?"ok":""}"><span class="ck">${ok?CHECK:""}</span><span><span class="mt">${esc(inf.l)}</span>${live&&!ok&&inf.hint?`<br><span class="cnt">${inf.hint}</span>`:""}</span><span class="pg">${pg}</span>${go}</li>`}).join("");
+  const cnt=pl.m.filter((_,i)=>nd.m[i]).length;
+  let status=!started?"플랜을 시작하면 Day 1이 바로 열려요.":nd.done?`${nd.done}에 완료, +${pl.m.length*10+(pl.chest?50:20)} XP`:live?"미션을 모두 달성하면 완료 보너스를 받아요.":n===cn?"어제 단계를 끝냈어요. 이 단계는 내일 열려요.":`Day ${n-1}을 끝낸 다음 날 열려요.`;
+  let m=`<div class="mcard"><p class="date" style="margin:0">${UNITS[pl.w][0]}</p><h3>Day ${n}${pl.chest?" <small>주간 보물 상자</small>":""}</h3><p class="cnt" style="margin:0">${status}</p>
+    <ul class="ml">${items}</ul><div class="pbar"><b style="width:${cnt/pl.m.length*100}%"></b></div>
+    ${!started?'<div class="act"><button class="main" data-act="r-start">2주 플랜 시작하기</button></div>':""}</div>`;
+  const dn=dueNotes().length,ds=dueSents().length;
+  m+=`<h2>복습하기</h2><div class="drills">
+    <button class="dbtn" data-act="r-w" ${dn?"":"disabled"}><b>오답 다시 풀기</b><span>${dn?`${dn}문제 대기 중. 맞히면 2일, 5일 뒤에 다시 나와요`:"지금 복습할 오답이 없어요"}</span></button>
+    <button class="dbtn" data-act="r-s" ${ds?"":"disabled"}><b>문장 다시 받아쓰기</b><span>${ds?`${ds}문장 대기 중. 90% 넘으면 통과`:"받아쓰기·쉐도잉에서 놓친 문장이 여기 와요"}</span></button></div>`;
+  if(DR)m+=`<div class="drill" id="drill">${renderDrill()}</div>`;
+  $("#mis").innerHTML=m;
+}
+function renderDrill(){
+  const len=DR.list.length;
+  if(DR.end)return`<h3 style="margin:0 0 6px">복습 끝!</h3><p>${len}개 중 ${DR.ok}개 통과했어요. 틀린 건 내일 다시 나와요.</p><div class="act"><button class="main" data-act="r-exit">닫기</button></div>`;
+  const top=`<div class="dtop"><span>${DR.t==="w"?"오답 복습":"문장 복습"} ${DR.i+1}/${len}</span><button class="pill" style="min-height:36px;padding:4px 12px" data-act="r-exit">그만하기</button></div>`;
+  if(DR.t==="w"){const nt=S.notes.find(x=>x.id===DR.list[DR.i]);if(!nt)return top+`<button class="main" data-act="r-next">다음</button>`;
+    const v=shuf(nt,nt.id+"rv"),L=nt.o.length===3?"ABC":"ABCD",picked=DR.pick!==null;
+    const play=nt.n==="Part 2"?`<div class="row" style="margin-bottom:10px"><button class="ic" data-act="r-play">${ICON.play}듣기</button></div>`:"";
+    return top+`<p class="cnt" style="margin:0">${esc(nt.d)}에 틀린 ${esc(nt.n)} 문제</p><p class="qt">${esc(nt.q)}</p>${play}<div class="opts">${v.o.map((t,j)=>{let cl="";if(picked){if(j===v.a)cl="right";else if(j===DR.pick)cl="wrong pick"}
+      return`<button class="opt ${cl}" data-act="r-pick" data-j="${j}" ${picked?"disabled":""}><span class="bub">${L[j]}</span><span>${esc(t)}</span></button>`}).join("")}</div>
+      ${picked?`<p class="ex">${DR.pick===v.a?"정답! +2 XP. ":"아쉬워요. "}${esc(nt.ex)}</p><div class="act"><button class="main" data-act="r-next">${DR.i+1<len?"다음":"결과 보기"}</button></div>`:""}`}
+  const s=S.sents.find(x=>x.id===DR.list[DR.i])||DR.done;if(!s)return top+`<button class="main" data-act="r-next">다음</button>`;
+  return top+`<div class="row"><button class="ic" data-act="r-play">${ICON.play}듣기</button><button class="ic" data-act="r-play" data-slow="1">천천히</button><span class="cnt">지난 정확도 ${s.acc}%</span></div>`+
+    (DR.res?`<p class="diff">${DR.res.html}</p><p class="ko">${esc(s.ko)} <span class="acc">${DR.res.acc}%</span> ${DR.res.acc>=90?"통과! +3 XP":"내일 다시 나와요"}</p><div class="act"><button class="main" data-act="r-next">${DR.i+1<len?"다음":"결과 보기"}</button></div>`
+    :`<textarea data-rinp="1" aria-label="문장 받아쓰기" placeholder="들리는 대로 적어보세요" autocomplete="off" spellcheck="false">${esc(DR.inp)}</textarea><div class="act"><button class="main" data-act="r-scheck">채점</button></div>`);
+}
+function reviewAct(act,b){
+  if(act==="r-close"){const c=document.querySelector(".cele");if(c)c.remove();return}
+  if(act==="r-start"){S.plan.start=TODAY;S.plan.nodes={};SEL=1;save();renderReview();toast("2주 플랜 시작! Day 1 미션을 확인하세요");evalPlan();return}
+  if(act==="r-node"){SEL=+b.dataset.n;renderReview();if(innerWidth<=860)$("#mis").scrollIntoView({block:"start"});return}
+  if(act==="r-go"){location.hash="#today";return}
+  if(act==="r-w"||act==="r-s"){const list=act==="r-w"?dueNotes().slice(0,10):dueSents().slice(0,5);if(!list.length)return;
+    DR={t:act==="r-w"?"w":"s",list:list.map(x=>x.id),i:0,pick:null,res:null,inp:"",ok:0};renderReview();$("#drill").scrollIntoView({block:"start"});return}
+  if(act==="r-exit"){DR=null;renderReview();return}
+  if(act==="r-next"){DR.i++;DR.pick=null;DR.res=null;DR.inp="";DR.done=null;if(DR.i>=DR.list.length)DR.end=true;renderReview();return}
+  if(act==="r-play"){if(DR.t==="w"){const nt=S.notes.find(x=>x.id===DR.list[DR.i]);if(nt){const v=shuf(nt,nt.id+"rv");say([{text:nt.q,voice:"airy"},...v.o.map((t,j)=>({text:"ABC"[j]+". "+t,voice:"rounded"}))])}}
+    else{const s=S.sents.find(x=>x.id===DR.list[DR.i])||DR.done;if(s)say([{text:s.en,voice:"rounded"}],!!b.dataset.slow)}return}
+  if(act==="r-pick"){if(DR.pick!==null)return;const nt=S.notes.find(x=>x.id===DR.list[DR.i]);if(!nt)return;
+    DR.pick=+b.dataset.j;const v=shuf(nt,nt.id+"rv"),R=rvT();R.wt++;
+    if(DR.pick===v.a){R.w++;DR.ok++;addXP(2);nt.box=(nt.box||0)+1;if(nt.box>=3){nt.mast=TODAY}else nt.due=addDays(TODAY,nt.box===1?2:5)}
+    else{nt.box=0;nt.due=addDays(TODAY,1)}
+    save();renderReview();renderRec();renderNav();evalPlan();return}
+  if(act==="r-scheck"){const s=S.sents.find(x=>x.id===DR.list[DR.i]);if(!s)return;const r=compare(s.en,DR.inp),R=rvT();R.st++;DR.res=r;
+    if(r.acc>=90){R.s++;DR.ok++;addXP(3);s.box=(s.box||0)+1;if(s.box>=2){DR.done={...s};S.sents=S.sents.filter(x=>x.id!==s.id);S.smast=(S.smast||0)+1}else s.due=addDays(TODAY,4)}
+    else{s.box=0;s.acc=r.acc;s.due=addDays(TODAY,1)}
+    save();renderReview();renderNav();evalPlan();return}
+}
+$("#mis").addEventListener("input",e=>{if(e.target.dataset.rinp&&DR)DR.inp=e.target.value});
+
+// ---------- nav + dashboard ----------
+let VIEW="today";
+function renderNav(){document.querySelectorAll(".tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===VIEW))}
+function route(){hidePop();let v=(location.hash||"#today").slice(1);if(!["today","review","words","dashboard"].includes(v))v="today";VIEW=v;
+  document.querySelectorAll(".view").forEach(el=>el.hidden=el.id!=="v-"+v);renderNav();if(v==="review"){evalPlan();renderReview()}if(v==="dashboard")renderDash();if(v==="words")renderWords();window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+const COL={p6:"light-dark(#0f8b8d,#4fd1c5)",p34:"light-dark(#b0357a,#f28fc4)",p5:"var(--red)",p7:"light-dark(#2f6fdb,#7aa7ff)",p2:"var(--ok)",dic:"light-dark(#c47a00,#f2b705)",sh:"var(--mute)"};
+const last14=()=>{const a=[];for(let i=13;i>=0;i--)a.push(addDays(TODAY,-i));return a};
+function avg7(k){const v=[];for(let i=0;i<7;i++){const x=S.days[addDays(TODAY,-i)];const p=x&&dayPct(x,k);if(p!==null&&p!==undefined)v.push(p)}return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}
+function renderDash(){
+  const av={};SECS.forEach(s=>av[s.k]=avg7(s.k));const have=SECS.filter(s=>av[s.k]!==null);
+  if(have.length){const w=have.reduce((a,b)=>av[a.k]<=av[b.k]?a:b);$("#dtitle").textContent=`이번 주 가장 약한 파트는 ${w.n}, 평균 ${av[w.k]}%`}
+  else $("#dtitle").textContent="기록이 쌓이면 약한 파트가 여기 나와요";
+  const grp=ks=>{const v=ks.map(k=>av[k]).filter(x=>x!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+"%":"기록 없음"};
+  $("#dsub").textContent=`최근 7일 평균: RC(Part 5, 6, 7) ${grp(["p5","p6","p7"])}, LC(Part 2, 3·4, 받아쓰기, 쉐도잉) ${grp(["p2","p34","dic","sh"])}. 목표는 둘 다 450점 이상이에요.`;
+  const totalDays=Object.keys(S.days).filter(complete).length,mast=S.notes.filter(n=>n.mast).length+(S.smast||0),left=S.notes.filter(n=>!n.mast).length+S.sents.length;
+  $("#kpis").innerHTML=[["연속 완료",streak()+"일",`지금까지 ${totalDays}일 완료`],["총 XP",totalXP(),`오늘 +${S.xp[TODAY]||0}`],["복습 플랜",doneCount()+"/14",S.plan.start?`다음 Day ${curNode()||"—"}`:"시작 전"],["졸업한 복습",mast+"개",`남은 항목 ${left}개`]]
+    .map(([a,b,c])=>`<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
+  const tx=S.xp[TODAY]||0,G=50,f=Math.min(1,tx/G),C=2*Math.PI*70;
+  $("#ring").innerHTML=`<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" style="stroke:var(--line)" stroke-width="14"/>${f>0?`<circle cx="85" cy="85" r="70" fill="none" style="stroke:var(--ok)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 85 85)"/>`:""}</svg><div style="text-align:center;position:relative"><b>${tx}</b><br><span>/ ${G} XP${tx>=G?"<br>목표 달성":""}</span></div>`;
+  const ks=last14(),mx=Math.max(G,...ks.map(k=>S.xp[k]||0));
+  $("#xpb").innerHTML=ks.map(k=>{const v=S.xp[k]||0;return`<div class="${k===TODAY?"t":""}" title="${k}: ${v} XP"><i style="height:${v/mx*100}%"></i><span>${+k.slice(8)}</span></div>`}).join("");
+  $("#pdots").innerHTML=Array.from({length:14},(_,i)=>`<i class="${S.plan.nodes[i+1]&&S.plan.nodes[i+1].done?"f":""}" title="Day ${i+1}"></i>`).join("");
+  $("#pnext").textContent=S.plan.start?(curNode()?`지금 Day ${curNode()} 진행 중이에요.`:"2주 플랜을 완주했어요!"):"복습 플랜 탭에서 시작할 수 있어요.";
+  const parts=["Part 5","Part 7","Part 2"].map(p=>[p,S.notes.filter(n=>!n.mast&&n.n===p).length]).concat([["문장",S.sents.length]]),wm=Math.max(1,...parts.map(p=>p[1]));
+  $("#wbars").innerHTML=parts.map(([p,c])=>`<div class="bar"><span>${p}</span><i><b style="width:${c/wm*100}%"></b></i><span>${c}</span></div>`).join("");
+  $("#leg").innerHTML=SECS.map(s=>`<span><i style="background:${COL[s.k]}"></i>${s.n}</span>`).join("");
+  drawTrend();
+}
+function drawTrend(){
+  const s=$("#trend"),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ks=last14(),l=34,r=10,t=10,b=26,x=i=>l+i*(W-l-r)/13,y=v=>t+(100-v)*(H-t-b)/100,step=W<520?4:2;
+  let h=[0,50,100].map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" font-size="12" style="fill:var(--mute)">${v}</text>`).join("");
+  h+=ks.map((k,i)=>(13-i)%step===0?`<text x="${x(i)}" y="${H-6}" text-anchor="${i===13?"end":"middle"}" font-size="12" style="fill:var(--mute)">${+k.slice(5,7)}/${+k.slice(8)}</text>`:"").join("");
+  let any=false;
+  SECS.forEach(sc=>{const pts=ks.map((k,i)=>{const d=S.days[k],p=d&&dayPct(d,sc.k);return p===null||p===undefined?null:[x(i),y(p)]}).filter(Boolean);if(!pts.length)return;any=true;
+    h+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" style="stroke:${COL[sc.k]}" stroke-width="2.5" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:${COL[sc.k]}"/>`).join("")});
+  if(!any)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="15" style="fill:var(--mute)">루틴을 하면 여기에 정확도가 쌓여요</text>`;
+  s.innerHTML=h;
+}
+const trendRO=new ResizeObserver(()=>{if(VIEW==="dashboard")drawTrend()});trendRO.observe($("#trend").parentNode);
+
+// ---------- capabilities ----------
+function unwrap(r){if(!r)return null;if(typeof r.data==="function")return r.data();if(r.exists===false)return null;if(r.data&&typeof r.data==="object"&&!r.days)return r.data;return r}
+function merge(v){if(!v||typeof v!=="object")return;
+  for(const [k,d] of Object.entries(v.days||{})){const l=S.days[k];if(!d)continue;
+    if(!l)S.days[k]=d;
+    else if((d.n||1)>(l.n||1))S.days[k]=d; // the copy with more sets is newer
+    else if((d.n||1)===(l.n||1))l.sec=Object.assign({},d.sec,l.sec)}
+  const ids=new Set(S.notes.map(n=>n.id));for(const n of v.notes||[])if(n&&!ids.has(n.id))S.notes.push(n);
+  S.ai=Object.assign({},v.ai||{},S.ai);
+  for(const [k,x] of Object.entries(v.xp||{}))S.xp[k]=Math.max(S.xp[k]||0,x||0);
+  for(const [k,x] of Object.entries(v.rv||{})){const l=S.rv[k]||{};S.rv[k]={w:Math.max(l.w||0,x.w||0),wt:Math.max(l.wt||0,x.wt||0),s:Math.max(l.s||0,x.s||0),st:Math.max(l.st||0,x.st||0)}}
+  const sid=new Set(S.sents.map(s=>s.id));for(const s of v.sents||[])if(s&&!sid.has(s.id))S.sents.push(s);
+  S.smast=Math.max(S.smast||0,v.smast||0);
+  Object.assign(S.wdel,v.wdel||{});{const m=new Map(S.words.map(w=>[w.id,w]));for(const w of v.words||[])if(w&&w.id&&(!m.has(w.id)||(w.u||0)>(m.get(w.id).u||0)))m.set(w.id,w);S.words=[...m.values()].filter(w=>!S.wdel[w.id]).sort((a,b)=>(b.t||0)-(a.t||0))}
+  for(const [k,dt] of Object.entries(v.used||{}))if(!S.used[k]||dt>S.used[k])S.used[k]=dt;
+  if(v.plan&&v.plan.start){if(!S.plan.start)S.plan=v.plan;else for(const [n,x] of Object.entries(v.plan.nodes||{})){const l=S.plan.nodes[n];if(!l||(x&&x.done&&!l.done))S.plan.nodes[n]=x}}if(v.rate&&!localStorage.getItem(LS))S.rate=RATE=v.rate}
+// outside Claude (e.g. GitHub Pages): the browser's own speech recognition, same shape as the dictation capability
+function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let r=null;const H={p:[],f:[],s:[]};
+  return{start:()=>new Promise((res,rej)=>{try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;
+      r.onresult=e=>{let fin="",par="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}
+        if(fin)H.f.forEach(f=>f({text:fin}));if(par)H.p.forEach(f=>f({text:par}))};
+      r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")rej({code:"not_granted"})};
+      r.onstart=()=>res();r.onend=()=>H.s.forEach(f=>f({state:"idle"}));r.start()}catch(e){rej(e)}}),
+    stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
+    onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
+function bindDic(d){if(!d)return;DIC=d;
+    d.onPartial(({text})=>{if(mic){mic.partial=text;cur.sh.live=(mic.final+" "+text).trim();const el=document.querySelector(".live-t");if(el)el.textContent=cur.sh.live}});
+    d.onFinal(({text})=>{if(mic){mic.final=(mic.final+" "+text).trim();mic.partial=""}});
+    d.onState(({state})=>{if(state==="idle")finishMic()});
+    if(active==="sh")renderPanel()}
+async function caps(){
+  if(!window.claude){await new Promise(r=>setTimeout(r,1500));if(!window.claude){bindDic(webDic());return}}
+  use("tts").then(t=>{if(t)TTS=t});
+  use("dictation").then(bindDic);
+  use("sample").then(s=>{if(s)SAMPLE=s});
+  const [db,u]=await Promise.all([use("db"),use("user")]);if(!db||!u)return;
+  let id=null;try{id=await u.id()}catch(e){}if(!id)return;
+  try{REF=db.collection("data/users/"+id).doc("progress")}catch(e){return}
+  try{const r=await Promise.race([REF.get(),new Promise((_,rej)=>setTimeout(()=>rej("t"),10000))]);const v=unwrap(r);
+    if(v){merge(v);SET=todaySet();if(!Object.keys(day().sec).length){}renderAll()}
+    cloudSave();
+  }catch(e){}
+}
+$("#ai").addEventListener("click",newSet);
+route();
+renderAll();
+caps();
+}
+</script>
+</body>
+</html>
