@@ -895,16 +895,17 @@ let TTS=null,DIC=null,RATE=S.rate||1,mic=null;
 const AEL=typeof Audio!=="undefined"?new Audio():null;let ATOK=0;
 // iPhone: after the mic is used, audio keeps going to the quiet call speaker. Put it back to normal playback.
 function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
-let ACTX=null,ASRC=null;
-function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}if(ASRC){try{ASRC.stop()}catch(e){}ASRC=null}}
-// Plays my own recording louder: normalizes the peak (up to 8x) through Web Audio, falls back to the audio element.
-async function playClip(u){stopSpeak();setSession("playback");
-  try{const C=window.AudioContext||window.webkitAudioContext;ACTX=ACTX||new C();if(ACTX.state!=="running")ACTX.resume();
-    const t=ATOK,buf=await ACTX.decodeAudioData(await (await fetch(u)).arrayBuffer());if(t!==ATOK)return;
-    let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]);if(v>pk)pk=v}}
-    const g=ACTX.createGain();g.gain.value=Math.min(8,.95/Math.max(pk,.01));const src=ACTX.createBufferSource();src.buffer=buf;
-    src.connect(g).connect(ACTX.destination);src.onended=()=>{if(ASRC===src)ASRC=null};ASRC=src;src.start()}
-  catch(e){AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.volume=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}}
+function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}}
+// Makes my recording louder once, offline (no live audio engine, so the next recording isn't blocked), as a WAV.
+async function louder(blob){try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new O(1,1,44100),
+    ab0=await blob.arrayBuffer(),buf=await new Promise((res,rej)=>{const pr=oc.decodeAudioData(ab0,res,rej);if(pr&&pr.then)pr.then(res,rej)});
+    const n=buf.length,ch=buf.numberOfChannels,m=new Float32Array(n);for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)m[i]+=d[i]/ch}
+    let pk=0;for(let i=0;i<n;i++){const v=Math.abs(m[i]);if(v>pk)pk=v}const g=Math.min(8,.95/Math.max(pk,.01)),sr=buf.sampleRate;
+    const ab=new ArrayBuffer(44+n*2),v=new DataView(ab),ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    ws(0,"RIFF");v.setUint32(4,36+n*2,true);ws(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,"data");v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,m[i]*g));v.setInt16(44+i*2,x*32767,true)}
+    return new Blob([ab],{type:"audio/wav"})}catch(e){return blob}}
+function playClip(u){stopSpeak();setSession("playback");AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.volume=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}
 // Plays recorded clips (natural voices, ~80% US / 20% UK). Numbers are pauses in seconds. Falls back to TTS if clips are missing.
 function playFiles(list,slow,fb){
   stopSpeak();const t=ATOK,r=Math.max(.7,Math.min(1.5,RATE*(slow?.8:1)));if(!AEL){fb();return}
@@ -1076,7 +1077,7 @@ document.addEventListener("click",e=>{
   if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
   if(act==="torec"){DIC=null;cur.sh.last=null;renderPanel();return}
   if(act==="rec"){if(REC&&REC.i===i){REC.mr.stop();return}if(REC)REC.mr.stop();startRec(i);return}
-  if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u){if(!ACTX){try{const C=window.AudioContext||window.webkitAudioContext;ACTX=new C()}catch(e){}}if(ACTX&&ACTX.state!=="running")ACTX.resume();playClip(u)}return}
+  if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u)playClip(u);return}
   if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
   if(act==="mic"){if(!DIC)return;
     if(mic&&mic.i===i){DIC.stop().catch(()=>{});return}
@@ -1094,18 +1095,21 @@ document.addEventListener("click",e=>{
 let REC=null;
 const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 async function startRec(i){stopSpeak();let st;
+  try{AEL.removeAttribute("src");AEL.load()}catch(e){}
   setSession("play-and-record");
-  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
-  catch(e){flash("마이크를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.");return}
+  const get=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}),
+    dead=x=>{const t=x.getAudioTracks?x.getAudioTracks()[0]:null;return t&&(t.readyState!=="live"||t.muted)};
+  try{st=await get();if(dead(st)){st.getTracks().forEach(t=>t.stop());await new Promise(r=>setTimeout(r,300));st=await get()}}
+  catch(e){setSession("playback");flash("마이크를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.");return}
   const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)),
     mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];
   REC={i,mr};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setSession("playback");REC=null;const c=cur.sh;c.clip=c.clip||{};
-    if(ch.length){if(c.clip[i])URL.revokeObjectURL(c.clip[i]);c.clip[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"}));
+    if(ch.length){if(c.clip[i])URL.revokeObjectURL(c.clip[i]);const raw=new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"});c.clip[i]=URL.createObjectURL(raw);louder(raw).then(b=>{if(b!==raw&&c.clip[i]){URL.revokeObjectURL(c.clip[i]);c.clip[i]=URL.createObjectURL(b)}});
       c.self[i]=Math.min(3,(c.self[i]||0)+1);if(c.self[i]>=3)c.best[i]=100}
-    else flash("녹음된 소리가 없어요. 다시 해 보세요.");
+    else flash("녹음이 비어 있어요. 한 번 더 눌러서 녹음해 주세요.");
     if(active==="sh")renderPanel()};
-  mr.start();renderPanel();setTimeout(()=>{if(REC&&REC.mr===mr)mr.stop()},30000)}
+  try{mr.start(250)}catch(e){mr.start()}renderPanel();setTimeout(()=>{if(REC&&REC.mr===mr)mr.stop()},30000)}
 function finishMic(){if(!mic)return;const i=mic.i,said=(mic.final+" "+mic.partial).trim();mic=null;
   if(said){const r=compare(SET.sh[i].en,said);cur.sh.tries[i]=(cur.sh.tries[i]||0)+1;cur.sh.best[i]=Math.max(cur.sh.best[i]||0,r.acc);cur.sh.last={i,html:r.html+` <span class="acc">${r.acc}%</span>`}}
   else{cur.sh.empty=(cur.sh.empty||0)+1;
