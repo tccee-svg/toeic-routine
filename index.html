@@ -30,12 +30,12 @@
 --r-s:8px;--r-m:12px;--r-l:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--ui);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--hl)}
-h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:0;text-wrap:balance;word-break:keep-all}
 h2{font-size:26px;line-height:1.2;margin:0 0 16px}
 small{font-size:.62em;color:var(--mute);font-family:var(--ui);font-weight:500;margin-left:6px}
 
@@ -126,6 +126,7 @@ mark.bl{background:var(--hl);color:var(--on-hl);padding:0 4px;border-radius:4px;
 .spk{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:var(--ink);color:var(--sheet);font:700 15px var(--ui);cursor:pointer;transition:background .15s}
 .spk .mi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--on-hl)}
 .spk .mi svg{width:18px;height:18px}
+.lnk{border:0;background:none;padding:4px 0;font:700 14px var(--ui);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .spk:hover{background:color-mix(in srgb,var(--ink) 86%,var(--hl))}
 .spk:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 .spk .tally{display:inline-flex;gap:4px;margin-left:4px}
@@ -1001,7 +1002,7 @@ function renderSh(){
   h+=`<label class="chk"><input type="checkbox" data-act="hide" ${c.hide?"checked":""}> 스크립트 가리기 (익숙해지면 켜세요)</label>`;
   h+=SET.sh.map((s,i)=>{const best=r?r.best[i]:c.best[i],tries=c.tries[i]||0,self=c.self[i]||0,live=mic&&mic.i===i;
     const tally=`<span class="tally" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n<self?"on":""}"></i>`).join("")}</span>`,
-      spk=(act,on,label,tl)=>`<button class="spk ${on?"live":tl&&self>=3?"done":""}" data-act="${act}" data-i="${i}" aria-pressed="${on}"${tl?` aria-label="${label}, ${self}/3"`:""}><span class="mi">${ICON.mic}</span>${label}${tl&&!on?tally:""}</button>`,
+      spk=(act,on,label,tl)=>`<button class="spk ${on?"live":tl&&self>=3?"done":""}" data-act="${act}" data-i="${i}" aria-pressed="${!!on}"${tl?` aria-label="${label}, ${self}/3"`:""}><span class="mi">${ICON.mic}</span>${label}${tl&&!on?tally:""}</button>`,
       recOn=REC&&REC.i===i;
     const micBtn=DIC?spk("mic",live,live?"듣고 있어요, 눌러서 끝내기":"따라 말하기",0)
       :canRec()?spk("rec",recOn,recOn?"녹음 중, 눌러서 끝내기":self>=3?"한 번 더 녹음":"따라 말하고 녹음",1)+(c.clip&&c.clip[i]&&!recOn?`<button class="ic" data-act="myclip" data-i="${i}">${ICON.play}내 녹음</button>`:"")
@@ -1062,6 +1063,7 @@ document.addEventListener("click",e=>{
   if(act==="say"){const s=SET[b.dataset.t][i];if(b.dataset.t==="dic"){cur.dic.plays[i]=(cur.dic.plays[i]||0)+1;const cn=b.parentNode.querySelector(".cnt");if(cn)cn.textContent=cur.dic.plays[i]+"번 들음"}const fb=()=>say([{text:s.en,voice:"rounded"}],!!b.dataset.slow),o=SN.indexOf(s);if(o<0)fb();else playFiles(["sn-"+o],!!b.dataset.slow,fb);return}
   if(act==="dcheck"){const s=SET.dic[i],inp=cur.dic.inp[i]||"";cur.dic.res[i]={...compare(s.en,inp),inp};renderPanel();return}
   if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
+  if(act==="torec"){DIC=null;cur.sh.last=null;renderPanel();return}
   if(act==="rec"){if(REC&&REC.i===i){REC.mr.stop();return}if(REC)REC.mr.stop();startRec(i);return}
   if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u){stopSpeak();AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}return}
   if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
@@ -1094,7 +1096,9 @@ async function startRec(i){stopSpeak();let st;
   mr.start();renderPanel();setTimeout(()=>{if(REC&&REC.mr===mr)mr.stop()},30000)}
 function finishMic(){if(!mic)return;const i=mic.i,said=(mic.final+" "+mic.partial).trim();mic=null;
   if(said){const r=compare(SET.sh[i].en,said);cur.sh.tries[i]=(cur.sh.tries[i]||0)+1;cur.sh.best[i]=Math.max(cur.sh.best[i]||0,r.acc);cur.sh.last={i,html:r.html+` <span class="acc">${r.acc}%</span>`}}
-  else cur.sh.last={i,html:'<span class="cnt">목소리가 인식되지 않았어요. 다시 해 보세요.</span>'};
+  else{cur.sh.empty=(cur.sh.empty||0)+1;
+    if(cur.sh.empty>=2&&canRec()&&!window.claude){DIC=null;flash("음성 인식이 잘 안 돼서 녹음해서 비교하는 방식으로 바꿨어요.")}
+    else cur.sh.last={i,html:`<span class="cnt">목소리가 인식되지 않았어요. 버튼을 누른 뒤 1초쯤 있다가 또박또박 말해 보세요.</span>${canRec()&&!window.claude?' <button class="lnk" data-act="torec">녹음 방식으로 바꾸기</button>':""}`}}
   if(active==="sh")renderPanel()}
 
 // ---------- word popup (drag a word) + word book ----------
@@ -1413,14 +1417,18 @@ function merge(v){if(!v||typeof v!=="object")return;
   if(v.plan&&v.plan.start){if(!S.plan.start)S.plan=v.plan;else for(const [n,x] of Object.entries(v.plan.nodes||{})){const l=S.plan.nodes[n];if(!l||(x&&x.done&&!l.done))S.plan.nodes[n]=x}}if(v.rate&&!localStorage.getItem(LS))S.rate=RATE=v.rate}
 // outside Claude (e.g. GitHub Pages): the browser's own speech recognition, same shape as the dictation capability
 function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
-  let r=null;const H={p:[],f:[],s:[]};
+  let r=null,quiet=null,cap=null;const H={p:[],f:[],s:[]},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   return{start:()=>new Promise((res,rej)=>{let done=false;const fail=c=>{if(done)return;done=true;try{r&&r.abort()}catch(e){}rej({code:c})};
     setTimeout(()=>fail("timeout"),12000);
-    try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-      r.onresult=e=>{let fin="",par="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}
-        if(fin)H.f.forEach(f=>f({text:fin}));if(par)H.p.forEach(f=>f({text:par}))};
+    try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;
+      r.onresult=e=>{const ts=[...e.results].map(x=>(x[0]&&x[0].transcript||"").trim()).filter(Boolean);
+        // Full text so far. iPhone may repeat the whole sentence in every result, so take the longest there.
+        const full=IOS?ts.reduce((a,b)=>b.length>=a.length?b:a,""):ts.join(" ");
+        if(full)H.p.forEach(f=>f({text:full}));
+        clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(x){}},IOS?1800:2500)};
       r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!done)fail(c);else if(c!=="no-speech"&&c!=="aborted")flash(c==="not_granted"?"마이크 권한이 꺼져 있어요.":"음성 인식이 끊겼어요. 다시 눌러 주세요.")};
-      r.onstart=()=>{if(!done){done=true;res()}};r.onend=()=>{if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
+      r.onstart=()=>{if(!done){done=true;res()}clearTimeout(cap);cap=setTimeout(()=>{try{r.stop()}catch(x){}},20000)};
+      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
     stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
     onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
 function bindDic(d){if(!d)return;DIC=d;
