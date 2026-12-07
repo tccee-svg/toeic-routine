@@ -893,14 +893,25 @@ fresh();
 // ---------- speech ----------
 let TTS=null,DIC=null,RATE=S.rate||1,mic=null;
 const AEL=typeof Audio!=="undefined"?new Audio():null;let ATOK=0;
-function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}}
+// iPhone: after the mic is used, audio keeps going to the quiet call speaker. Put it back to normal playback.
+function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+let ACTX=null,ASRC=null;
+function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}if(ASRC){try{ASRC.stop()}catch(e){}ASRC=null}}
+// Plays my own recording louder: normalizes the peak (up to 8x) through Web Audio, falls back to the audio element.
+async function playClip(u){stopSpeak();setSession("playback");
+  try{const C=window.AudioContext||window.webkitAudioContext;ACTX=ACTX||new C();if(ACTX.state!=="running")ACTX.resume();
+    const t=ATOK,buf=await ACTX.decodeAudioData(await (await fetch(u)).arrayBuffer());if(t!==ATOK)return;
+    let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]);if(v>pk)pk=v}}
+    const g=ACTX.createGain();g.gain.value=Math.min(8,.95/Math.max(pk,.01));const src=ACTX.createBufferSource();src.buffer=buf;
+    src.connect(g).connect(ACTX.destination);src.onended=()=>{if(ASRC===src)ASRC=null};ASRC=src;src.start()}
+  catch(e){AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.volume=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}}
 // Plays recorded clips (natural voices, ~80% US / 20% UK). Numbers are pauses in seconds. Falls back to TTS if clips are missing.
 function playFiles(list,slow,fb){
   stopSpeak();const t=ATOK,r=Math.max(.7,Math.min(1.5,RATE*(slow?.8:1)));if(!AEL){fb();return}
   const step=k=>{if(t!==ATOK||k>=list.length)return;const n=list[k];
     if(typeof n==="number"){setTimeout(()=>step(k+1),n*1000/r);return}
     AEL.onended=()=>step(k+1);AEL.onerror=()=>{if(t!==ATOK)return;if(k===0)fb();else step(k+1)};
-    AEL.src="audio/"+n+".mp3";AEL.preservesPitch=true;AEL.playbackRate=r;
+    if(k===0)setSession("playback");AEL.src="audio/"+n+".mp3";AEL.preservesPitch=true;AEL.playbackRate=r;
     const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{if(t===ATOK&&k===0&&e&&e.name!=="AbortError")fb()})};
   step(0)}
 function stopSpeak(){stopAudio();try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
@@ -1065,12 +1076,12 @@ document.addEventListener("click",e=>{
   if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
   if(act==="torec"){DIC=null;cur.sh.last=null;renderPanel();return}
   if(act==="rec"){if(REC&&REC.i===i){REC.mr.stop();return}if(REC)REC.mr.stop();startRec(i);return}
-  if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u){stopSpeak();AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}return}
+  if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u){if(!ACTX){try{const C=window.AudioContext||window.webkitAudioContext;ACTX=new C()}catch(e){}}if(ACTX&&ACTX.state!=="running")ACTX.resume();playClip(u)}return}
   if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
   if(act==="mic"){if(!DIC)return;
     if(mic&&mic.i===i){DIC.stop().catch(()=>{});return}
     if(mic){DIC.stop().catch(()=>{})}
-    stopSpeak();mic={i,final:"",partial:""};cur.sh.live="";
+    stopSpeak();setSession("auto");mic={i,final:"",partial:""};cur.sh.live="";
     DIC.start().catch(err=>{mic=null;if(!window.claude)DIC=null;
       const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
       flash(err&&err.code==="not_granted"?(ios?"음성 인식이 꺼져 있어요. 설정 > 일반 > 키보드 > 받아쓰기를 켜고, Safari 마이크를 허용해 주세요. 지금은 녹음해서 비교하는 방식으로 바꿨어요.":"마이크가 허용되지 않았어요. 지금은 녹음해서 비교하는 방식으로 바꿨어요.")
@@ -1083,12 +1094,13 @@ document.addEventListener("click",e=>{
 let REC=null;
 const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 async function startRec(i){stopSpeak();let st;
-  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  setSession("play-and-record");
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}})}
   catch(e){flash("마이크를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.");return}
   const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)),
     mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];
   REC={i,mr};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());REC=null;const c=cur.sh;c.clip=c.clip||{};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setSession("playback");REC=null;const c=cur.sh;c.clip=c.clip||{};
     if(ch.length){if(c.clip[i])URL.revokeObjectURL(c.clip[i]);c.clip[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"}));
       c.self[i]=Math.min(3,(c.self[i]||0)+1);if(c.self[i]>=3)c.best[i]=100}
     else flash("녹음된 소리가 없어요. 다시 해 보세요.");
@@ -1428,7 +1440,7 @@ function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
         clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(x){}},IOS?1800:2500)};
       r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!done)fail(c);else if(c!=="no-speech"&&c!=="aborted")flash(c==="not_granted"?"마이크 권한이 꺼져 있어요.":"음성 인식이 끊겼어요. 다시 눌러 주세요.")};
       r.onstart=()=>{if(!done){done=true;res()}clearTimeout(cap);cap=setTimeout(()=>{try{r.stop()}catch(x){}},20000)};
-      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
+      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);setSession("playback");if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
     stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
     onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
 function bindDic(d){if(!d)return;DIC=d;
