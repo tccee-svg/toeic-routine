@@ -988,12 +988,13 @@ function renderSh(){
   h+=`<label class="chk"><input type="checkbox" data-act="hide" ${c.hide?"checked":""}> 스크립트 가리기 (익숙해지면 켜세요)</label>`;
   h+=SET.sh.map((s,i)=>{const best=r?r.best[i]:c.best[i],tries=c.tries[i]||0,self=c.self[i]||0,live=mic&&mic.i===i;
     const micBtn=DIC?`<button class="ic rec ${live?"live":""}" data-act="mic" data-i="${i}">${ICON.mic}${live?"말하는 중, 눌러서 끝내기":"따라 말하기"}</button>`
+      :canRec()?`<button class="ic rec ${REC&&REC.i===i?"live":""}" data-act="rec" data-i="${i}">${ICON.mic}${REC&&REC.i===i?"녹음 중, 눌러서 끝내기":"녹음하기 "+self+"/3"}</button>${c.clip&&c.clip[i]?`<button class="ic" data-act="myclip" data-i="${i}">${ICON.play}내 녹음 듣기</button>`:""}`
       :`<button class="ic rec" data-act="self" data-i="${i}">${ICON.mic}따라 말했어요 ${self}/3</button>`;
     return`<div class="q"><p class="sent ${c.hide&&!r?"hide":""}">${esc(s.en)}</p><p class="ko">${esc(s.ko)}</p>
     <div class="row" style="margin-top:10px"><button class="ic" data-act="say" data-t="sh" data-i="${i}">${ICON.play}듣기</button>${r?"":micBtn}
     ${best!==undefined?`<span class="cnt">최고 <b class="acc">${best}%</b>${DIC&&!r?`, ${tries}회`:""}</span>`:""}</div>
     ${live?`<p class="live-t">${esc(c.live)||"듣고 있어요…"}</p>`:c.last&&c.last.i===i?`<p class="diff">${c.last.html}</p>`:""}</div>`}).join("");
-  if(!r){const all=SET.sh.every((_,i)=>DIC?c.best[i]!==undefined:(c.self[i]||0)>=3);h+=`<div class="act"><button class="main" data-act="sfinish" ${all?"":"disabled"}>쉐도잉 완료</button>${DIC?"":'<span class="cnt">이 화면에서는 음성 인식이 안 돼요. 3번씩 따라 말하고 체크하세요.</span>'}</div>`}
+  if(!r){const all=SET.sh.every((_,i)=>DIC?c.best[i]!==undefined:(c.self[i]||0)>=3);h+=`<div class="act"><button class="main" data-act="sfinish" ${all?"":"disabled"}>쉐도잉 완료</button>${DIC?"":canRec()?'<span class="cnt">문장마다 3번 녹음하고, 원어민 음성과 내 녹음을 번갈아 들어 보세요.</span>':'<span class="cnt">이 화면에서는 음성 인식이 안 돼요. 3번씩 따라 말하고 체크하세요.</span>'}</div>`}
   return h;
 }
 function renderPanel(){
@@ -1045,16 +1046,36 @@ document.addEventListener("click",e=>{
   if(act==="say"){const s=SET[b.dataset.t][i];if(b.dataset.t==="dic"){cur.dic.plays[i]=(cur.dic.plays[i]||0)+1;const cn=b.parentNode.querySelector(".cnt");if(cn)cn.textContent=cur.dic.plays[i]+"번 들음"}const fb=()=>say([{text:s.en,voice:"rounded"}],!!b.dataset.slow),o=SN.indexOf(s);if(o<0)fb();else playFiles(["sn-"+o],!!b.dataset.slow,fb);return}
   if(act==="dcheck"){const s=SET.dic[i],inp=cur.dic.inp[i]||"";cur.dic.res[i]={...compare(s.en,inp),inp};renderPanel();return}
   if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
+  if(act==="rec"){if(REC&&REC.i===i){REC.mr.stop();return}if(REC)REC.mr.stop();startRec(i);return}
+  if(act==="myclip"){const u=cur.sh.clip&&cur.sh.clip[i];if(u){stopSpeak();AEL.onended=AEL.onerror=null;AEL.src=u;AEL.playbackRate=1;AEL.play().catch(()=>flash("녹음을 재생하지 못했어요."))}return}
   if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
   if(act==="mic"){if(!DIC)return;
     if(mic&&mic.i===i){DIC.stop().catch(()=>{});return}
     if(mic){DIC.stop().catch(()=>{})}
     stopSpeak();mic={i,final:"",partial:""};cur.sh.live="";
-    DIC.start().catch(err=>{mic=null;if(err&&err.code==="not_granted"){DIC=null;flash("마이크 사용이 꺼져 있어요. 직접 따라 말하고 체크하세요.")}else flash("음성 인식을 시작하지 못했어요. 다시 눌러 주세요.");renderPanel()});
+    DIC.start().catch(err=>{mic=null;if(!window.claude)DIC=null;
+      const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+      flash(err&&err.code==="not_granted"?(ios?"음성 인식이 꺼져 있어요. 설정 > 일반 > 키보드 > 받아쓰기를 켜고, Safari 마이크를 허용해 주세요. 지금은 녹음해서 비교하는 방식으로 바꿨어요.":"마이크가 허용되지 않았어요. 지금은 녹음해서 비교하는 방식으로 바꿨어요.")
+        :"이 화면에서는 음성 인식이 시작되지 않아요. 녹음해서 원어민 음성과 비교하는 방식으로 바꿨어요.");
+      if(window.claude&&err&&err.code==="not_granted")DIC=null;renderPanel()});
     renderPanel();return}
   if(act==="sfinish"){const best=SET.sh.map((_,x)=>cur.sh.best[x]||0);if(DIC)addSents(SET.sh,best,85);record("sh",{acc:Math.round(best.reduce((p,q)=>p+q,0)/best.length),best});return}
   if(act==="delnote"){S.notes=S.notes.filter(n=>n.id!==b.dataset.id);save();renderRec();return}
 });
+let REC=null;
+const canRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+async function startRec(i){stopSpeak();let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){flash("마이크를 쓸 수 없어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.");return}
+  const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)),
+    mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];
+  REC={i,mr};mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());REC=null;const c=cur.sh;c.clip=c.clip||{};
+    if(ch.length){if(c.clip[i])URL.revokeObjectURL(c.clip[i]);c.clip[i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"}));
+      c.self[i]=Math.min(3,(c.self[i]||0)+1);if(c.self[i]>=3)c.best[i]=100}
+    else flash("녹음된 소리가 없어요. 다시 해 보세요.");
+    if(active==="sh")renderPanel()};
+  mr.start();renderPanel();setTimeout(()=>{if(REC&&REC.mr===mr)mr.stop()},30000)}
 function finishMic(){if(!mic)return;const i=mic.i,said=(mic.final+" "+mic.partial).trim();mic=null;
   if(said){const r=compare(SET.sh[i].en,said);cur.sh.tries[i]=(cur.sh.tries[i]||0)+1;cur.sh.best[i]=Math.max(cur.sh.best[i]||0,r.acc);cur.sh.last={i,html:r.html+` <span class="acc">${r.acc}%</span>`}}
   else cur.sh.last={i,html:'<span class="cnt">목소리가 인식되지 않았어요. 다시 해 보세요.</span>'};
@@ -1377,11 +1398,13 @@ function merge(v){if(!v||typeof v!=="object")return;
 // outside Claude (e.g. GitHub Pages): the browser's own speech recognition, same shape as the dictation capability
 function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
   let r=null;const H={p:[],f:[],s:[]};
-  return{start:()=>new Promise((res,rej)=>{try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;
+  return{start:()=>new Promise((res,rej)=>{let done=false;const fail=c=>{if(done)return;done=true;try{r&&r.abort()}catch(e){}rej({code:c})};
+    setTimeout(()=>fail("timeout"),12000);
+    try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
       r.onresult=e=>{let fin="",par="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else par+=t}
         if(fin)H.f.forEach(f=>f({text:fin}));if(par)H.p.forEach(f=>f({text:par}))};
-      r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")rej({code:"not_granted"})};
-      r.onstart=()=>res();r.onend=()=>H.s.forEach(f=>f({state:"idle"}));r.start()}catch(e){rej(e)}}),
+      r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!done)fail(c);else if(c!=="no-speech"&&c!=="aborted")flash(c==="not_granted"?"마이크 권한이 꺼져 있어요.":"음성 인식이 끊겼어요. 다시 눌러 주세요.")};
+      r.onstart=()=>{if(!done){done=true;res()}};r.onend=()=>{if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
     stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
     onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
 function bindDic(d){if(!d)return;DIC=d;
