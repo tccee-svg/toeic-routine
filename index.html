@@ -904,7 +904,7 @@ fresh();
 let TTS=null,DIC=null,RATE=S.rate||1,mic=null;
 const AEL=typeof Audio!=="undefined"?new Audio():null;let ATOK=0;
 // iPhone: after the mic is used, audio keeps going to the quiet call speaker. Put it back to normal playback.
-function setSession(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+let SESS=false;function setSession(t){try{if(navigator.audioSession){if(t==="auto"&&!SESS)return;navigator.audioSession.type=t;SESS=t!=="auto"}}catch(e){}}
 function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}}
 // Makes my recording louder once, offline (no live audio engine, so the next recording isn't blocked), as a WAV.
 async function louder(blob){try{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new O(1,1,44100),
@@ -922,7 +922,7 @@ function playFiles(list,slow,fb){
   const step=k=>{if(t!==ATOK||k>=list.length)return;const n=list[k];
     if(typeof n==="number"){setTimeout(()=>step(k+1),n*1000/r);return}
     AEL.onended=()=>step(k+1);AEL.onerror=()=>{if(t!==ATOK)return;if(k===0)fb();else step(k+1)};
-    if(k===0)setSession("playback");AEL.src="audio/"+n+".mp3";AEL.preservesPitch=true;AEL.playbackRate=r;
+    AEL.src="audio/"+n+".mp3";AEL.preservesPitch=true;AEL.playbackRate=r;
     const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{if(t===ATOK&&k===0&&e&&e.name!=="AbortError")fb()})};
   step(0)}
 function stopSpeak(){stopAudio();try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
@@ -1473,7 +1473,7 @@ function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
   let r=null,quiet=null,cap=null;const H={p:[],f:[],s:[]},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   return{start:()=>new Promise((res,rej)=>{let done=false;const fail=c=>{if(done)return;done=true;try{r&&r.abort()}catch(e){}rej({code:c})};
     setTimeout(()=>fail("timeout"),12000);
-    try{r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;
+    try{if(!(IOS&&r))r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;
       r.onresult=e=>{const ts=[...e.results].map(x=>(x[0]&&x[0].transcript||"").trim()).filter(Boolean);
         // Full text so far. iPhone may repeat the whole sentence in every result, so take the longest there.
         const full=IOS?ts.reduce((a,b)=>b.length>=a.length?b:a,""):ts.join(" ");
@@ -1481,7 +1481,7 @@ function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
         clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(x){}},IOS?1800:2500)};
       r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!done)fail(c);else if(c!=="no-speech"&&c!=="aborted")flash(c==="not_granted"?"마이크 권한이 꺼져 있어요.":"음성 인식이 끊겼어요. 다시 눌러 주세요.")};
       r.onstart=()=>{if(!done){done=true;res()}clearTimeout(cap);cap=setTimeout(()=>{try{r.stop()}catch(x){}},20000)};
-      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);setSession("playback");if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
+      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
     stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
     onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
 function bindDic(d){if(!d)return;DIC=d;
