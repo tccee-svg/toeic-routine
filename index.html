@@ -878,14 +878,27 @@ fresh();
 
 // ---------- speech ----------
 let TTS=null,DIC=null,RATE=S.rate||1,mic=null;
-function stopSpeak(){try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+const AEL=typeof Audio!=="undefined"?new Audio():null;let ATOK=0;
+function stopAudio(){ATOK++;if(AEL){try{AEL.pause()}catch(e){}}}
+// Plays recorded clips (natural voices, ~80% US / 20% UK). Numbers are pauses in seconds. Falls back to TTS if clips are missing.
+function playFiles(list,slow,fb){
+  stopSpeak();const t=ATOK,r=Math.max(.7,Math.min(1.5,RATE*(slow?.8:1)));if(!AEL){fb();return}
+  const step=k=>{if(t!==ATOK||k>=list.length)return;const n=list[k];
+    if(typeof n==="number"){setTimeout(()=>step(k+1),n*1000/r);return}
+    AEL.onended=()=>step(k+1);AEL.onerror=()=>{if(t!==ATOK)return;if(k===0)fb();else step(k+1)};
+    AEL.src="audio/"+n+".mp3";AEL.preservesPitch=true;AEL.playbackRate=r;
+    const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{if(t===ATOK&&k===0&&e&&e.name!=="AbortError")fb()})};
+  step(0)}
+function stopSpeak(){stopAudio();try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 async function say(lines,slow){
   const r=Math.max(.7,Math.min(1.5,RATE*(slow?.8:1)));
   stopSpeak();
   if(TTS){try{await TTS.speak(lines.map(l=>({text:l.text,voice:l.voice,rate:r,language:"en"})));return}catch(e){if(e&&e.code==="not_granted")TTS=null;else return}}
   if(!window.speechSynthesis){flash("이 브라우저에서는 음성을 재생할 수 없어요.");return}
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang="en-US";u.rate=r;const v=vs[({airy:0,rounded:1,buttery:2,glassy:3}[l.voice]||0)%Math.max(vs.length,1)];if(v)u.voice=v;speechSynthesis.speak(u)});
+  const all=speechSynthesis.getVoices(),good=v=>/natural|neural|online|premium|enhanced|google|samantha|ava|allison|evan|zoe|daniel|serena|aria|jenny|guy|sonia|ryan|libby/i.test(v.name),
+    pick=re=>{const l=all.filter(v=>re.test(v.lang.replace("_","-")));return[...l.filter(good),...l.filter(v=>!good(v))]},us=pick(/^en-US/i),gb=pick(/^en-GB/i),any=pick(/^en/i),
+    uk=!!gb.length&&(hash(lines.map(l=>l.text).join("|"))%5===0);
+  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.text),pool=uk&&gb.length?gb:us.length?us:any;u.lang=uk?"en-GB":"en-US";u.rate=r;const v=pool[({airy:0,rounded:1,buttery:2,glassy:3}[l.voice]||0)%Math.max(Math.min(pool.length,3),1)];if(v)u.voice=v;speechSynthesis.speak(u)});
 }
 function flash(m){$("#aimsg").textContent=m;setTimeout(()=>{if($("#aimsg").textContent===m)$("#aimsg").textContent=""},4000)}
 
@@ -1026,9 +1039,10 @@ document.addEventListener("click",e=>{
   if(act==="grade"){const items=mcItems(k),sc=items.filter((it,x)=>c.ans[x]===it.a).length,sec=Math.round((Date.now()-(c.start||Date.now()))/1000);addNotes(k,items,c.ans);clearInterval(tick);record(k,{score:sc,total:items.length,sec,ans:{...c.ans}});return}
   if(act==="redo"){delete day().sec[k];const f=cur;fresh();cur={...f,[k]:cur[k]};save();renderAll();return}
   if(act==="p34text"){const w=+b.dataset.w;c.open=c.open||{};c.open[w]=!c.open[w];renderPanel();return}
-  if(act==="p34play"){const w=+b.dataset.w,g=SET["p"+w],V={W:"airy",M:"rounded",M2:"buttery",N:"glassy"};c.plays[w]=(c.plays[w]||0)+1;renderPanel();say(g.lines.map(l=>({text:l.t,voice:V[l.s]||"rounded"})));return}
-  if(act==="p2play"){const it=mcItems("p2")[i];c.plays[i]=(c.plays[i]||0)+1;b.lastChild.textContent="다시 듣기";say([{text:it.q,voice:"airy"},...it.o.map((t,j)=>({text:"ABC"[j]+". "+t,voice:"rounded"}))]);return}
-  if(act==="say"){const s=SET[b.dataset.t][i];if(b.dataset.t==="dic"){cur.dic.plays[i]=(cur.dic.plays[i]||0)+1;const cn=b.parentNode.querySelector(".cnt");if(cn)cn.textContent=cur.dic.plays[i]+"번 들음"}say([{text:s.en,voice:"rounded"}],!!b.dataset.slow);return}
+  if(act==="p34play"){const w=+b.dataset.w,g=SET["p"+w],V={W:"airy",M:"rounded",M2:"buttery",N:"glassy"};c.plays[w]=(c.plays[w]||0)+1;renderPanel();const fb=()=>say(g.lines.map(l=>({text:l.t,voice:V[l.s]||"rounded"}))),o=(w===3?P3:P4).indexOf(g);if(o<0)fb();else playFiles(["p"+w+"-"+o],0,fb);return}
+  if(act==="p2play"){const it=mcItems("p2")[i];c.plays[i]=(c.plays[i]||0)+1;b.lastChild.textContent="다시 듣기";const fb=()=>say([{text:it.q,voice:"airy"},...it.o.map((t,j)=>({text:"ABC"[j]+". "+t,voice:"rounded"}))]),src=SET.p2[i],o=P2.indexOf(src);
+    if(o<0)fb();else playFiles(["p2-"+o+"-q",.8,...it.o.flatMap((t,j)=>["p2-"+o+"-"+"ABC"[j],.1,"p2-"+o+"-o"+src.o.indexOf(t),.6])],0,fb);return}
+  if(act==="say"){const s=SET[b.dataset.t][i];if(b.dataset.t==="dic"){cur.dic.plays[i]=(cur.dic.plays[i]||0)+1;const cn=b.parentNode.querySelector(".cnt");if(cn)cn.textContent=cur.dic.plays[i]+"번 들음"}const fb=()=>say([{text:s.en,voice:"rounded"}],!!b.dataset.slow),o=SN.indexOf(s);if(o<0)fb();else playFiles(["sn-"+o],!!b.dataset.slow,fb);return}
   if(act==="dcheck"){const s=SET.dic[i],inp=cur.dic.inp[i]||"";cur.dic.res[i]={...compare(s.en,inp),inp};renderPanel();return}
   if(act==="dfinish"){const res=SET.dic.map((_,x)=>cur.dic.res[x]);addSents(SET.dic,res.map(r=>r.acc),95);record("dic",{acc:Math.round(res.reduce((p,q)=>p+q.acc,0)/res.length),res});return}
   if(act==="self"){cur.sh.self[i]=Math.min(3,(cur.sh.self[i]||0)+1);if(cur.sh.self[i]>=3)cur.sh.best[i]=100;renderPanel();return}
