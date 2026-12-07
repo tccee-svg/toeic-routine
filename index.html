@@ -123,7 +123,20 @@ mark.bl{background:var(--hl);color:var(--on-hl);padding:0 4px;border-radius:4px;
 .ic{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--ink);background:var(--sheet);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
 .ic:hover{background:var(--hl-soft)}
 .ic svg{width:16px;height:16px}
-.ic.rec{border-color:var(--red);color:var(--red)}.ic.rec.live{background:var(--red);color:#fff}
+.spk{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:var(--ink);color:var(--sheet);font:700 15px var(--ui);cursor:pointer;transition:background .15s}
+.spk .mi{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--on-hl)}
+.spk .mi svg{width:18px;height:18px}
+.spk:hover{background:color-mix(in srgb,var(--ink) 86%,var(--hl))}
+.spk:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+.spk .tally{display:inline-flex;gap:4px;margin-left:4px}
+.spk .tally i{width:5px;height:16px;border-radius:2px;background:color-mix(in srgb,var(--sheet) 28%,transparent)}
+.spk .tally i.on{background:var(--hl)}
+.spk.live{background:var(--red);color:#fff}
+.spk.live .mi{background:#fff;color:var(--red);animation:spk 1.3s ease-out infinite}
+.spk.done .mi{background:var(--ok);color:#fff}
+@keyframes spk{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+@media(max-width:560px){.q .row .spk{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.spk.live .mi{animation:none}.spk{transition:none}}
 
 /* ---------- question panel ---------- */
 .stage{background:var(--sheet);border:1px solid var(--grid);border-radius:var(--r-l);padding:28px clamp(18px,3vw,36px) 32px}
@@ -987,12 +1000,15 @@ function renderSh(){
   const sec=SECS.find(s=>s.k==="sh"),r=day().sec.sh,c=cur.sh;let h=head(sec,r);
   h+=`<label class="chk"><input type="checkbox" data-act="hide" ${c.hide?"checked":""}> 스크립트 가리기 (익숙해지면 켜세요)</label>`;
   h+=SET.sh.map((s,i)=>{const best=r?r.best[i]:c.best[i],tries=c.tries[i]||0,self=c.self[i]||0,live=mic&&mic.i===i;
-    const micBtn=DIC?`<button class="ic rec ${live?"live":""}" data-act="mic" data-i="${i}">${ICON.mic}${live?"말하는 중, 눌러서 끝내기":"따라 말하기"}</button>`
-      :canRec()?`<button class="ic rec ${REC&&REC.i===i?"live":""}" data-act="rec" data-i="${i}">${ICON.mic}${REC&&REC.i===i?"녹음 중, 눌러서 끝내기":"녹음하기 "+self+"/3"}</button>${c.clip&&c.clip[i]?`<button class="ic" data-act="myclip" data-i="${i}">${ICON.play}내 녹음 듣기</button>`:""}`
-      :`<button class="ic rec" data-act="self" data-i="${i}">${ICON.mic}따라 말했어요 ${self}/3</button>`;
+    const tally=`<span class="tally" aria-hidden="true">${[0,1,2].map(n=>`<i class="${n<self?"on":""}"></i>`).join("")}</span>`,
+      spk=(act,on,label,tl)=>`<button class="spk ${on?"live":tl&&self>=3?"done":""}" data-act="${act}" data-i="${i}" aria-pressed="${on}"${tl?` aria-label="${label}, ${self}/3"`:""}><span class="mi">${ICON.mic}</span>${label}${tl&&!on?tally:""}</button>`,
+      recOn=REC&&REC.i===i;
+    const micBtn=DIC?spk("mic",live,live?"듣고 있어요, 눌러서 끝내기":"따라 말하기",0)
+      :canRec()?spk("rec",recOn,recOn?"녹음 중, 눌러서 끝내기":self>=3?"한 번 더 녹음":"따라 말하고 녹음",1)+(c.clip&&c.clip[i]&&!recOn?`<button class="ic" data-act="myclip" data-i="${i}">${ICON.play}내 녹음</button>`:"")
+      :spk("self",false,self>=3?"3번 완료":"따라 말했어요",1);
     return`<div class="q"><p class="sent ${c.hide&&!r?"hide":""}">${esc(s.en)}</p><p class="ko">${esc(s.ko)}</p>
     <div class="row" style="margin-top:10px"><button class="ic" data-act="say" data-t="sh" data-i="${i}">${ICON.play}듣기</button>${r?"":micBtn}
-    ${best!==undefined?`<span class="cnt">최고 <b class="acc">${best}%</b>${DIC&&!r?`, ${tries}회`:""}</span>`:""}</div>
+    ${best!==undefined&&(DIC||r)?`<span class="cnt">최고 <b class="acc">${best}%</b>${DIC&&!r?`, ${tries}회`:""}</span>`:""}</div>
     ${live?`<p class="live-t">${esc(c.live)||"듣고 있어요…"}</p>`:c.last&&c.last.i===i?`<p class="diff">${c.last.html}</p>`:""}</div>`}).join("");
   if(!r){const all=SET.sh.every((_,i)=>DIC?c.best[i]!==undefined:(c.self[i]||0)>=3);h+=`<div class="act"><button class="main" data-act="sfinish" ${all?"":"disabled"}>쉐도잉 완료</button>${DIC?"":canRec()?'<span class="cnt">문장마다 3번 녹음하고, 원어민 음성과 내 녹음을 번갈아 들어 보세요.</span>':'<span class="cnt">이 화면에서는 음성 인식이 안 돼요. 3번씩 따라 말하고 체크하세요.</span>'}</div>`}
   return h;
