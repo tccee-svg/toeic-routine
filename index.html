@@ -1124,7 +1124,8 @@ async function startRec(i){stopSpeak();let st;
 function finishMic(){if(!mic)return;const i=mic.i,said=(mic.final+" "+mic.partial).trim();mic=null;
   if(said){const r=compare(SET.sh[i].en,said);cur.sh.tries[i]=(cur.sh.tries[i]||0)+1;cur.sh.best[i]=Math.max(cur.sh.best[i]||0,r.acc);cur.sh.last={i,html:r.html+` <span class="acc">${r.acc}%</span>`}}
   else{cur.sh.empty=(cur.sh.empty||0)+1;
-    if(cur.sh.empty>=2&&canRec()&&!window.claude){DIC=null;flash("음성 인식이 잘 안 돼서 녹음해서 비교하는 방식으로 바꿨어요.")}
+    const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(cur.sh.empty>=(ios?1:2)&&canRec()&&!window.claude){DIC=null;flash("음성 인식이 잘 안 돼서 녹음해서 비교하는 방식으로 바꿨어요.")}
     else cur.sh.last={i,html:`<span class="cnt">목소리가 인식되지 않았어요. 버튼을 누른 뒤 1초쯤 있다가 또박또박 말해 보세요.</span>${canRec()&&!window.claude?' <button class="lnk" data-act="torec">녹음 방식으로 바꾸기</button>':""}`}}
   if(active==="sh")renderPanel()}
 
@@ -1470,10 +1471,13 @@ function merge(v){if(!v||typeof v!=="object")return;
   if(v.plan&&v.plan.start){if(!S.plan.start)S.plan=v.plan;else for(const [n,x] of Object.entries(v.plan.nodes||{})){const l=S.plan.nodes[n];if(!l||(x&&x.done&&!l.done))S.plan.nodes[n]=x}}if(v.rate&&!localStorage.getItem(LS))S.rate=RATE=v.rate}
 // outside Claude (e.g. GitHub Pages): the browser's own speech recognition, same shape as the dictation capability
 function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
-  let r=null,quiet=null,cap=null;const H={p:[],f:[],s:[]},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  return{start:()=>new Promise((res,rej)=>{let done=false;const fail=c=>{if(done)return;done=true;try{r&&r.abort()}catch(e){}rej({code:c})};
+  let r=null,quiet=null,cap=null,used=false,ms=null;const H={p:[],f:[],s:[]},IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const relMic=()=>{if(ms){try{ms.getTracks().forEach(t=>t.stop())}catch(e){}ms=null}};
+  return{start:()=>new Promise(async(res,rej)=>{let done=false;const fail=c=>{if(done)return;done=true;relMic();try{r&&r.abort()}catch(e){}rej({code:c})};
     setTimeout(()=>fail("timeout"),12000);
-    try{if(!(IOS&&r))r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;
+    if(IOS&&used&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{relMic();ms=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){ms=null}}
+    used=true;
+    try{if(r){const o=r;o.onend=o.onresult=o.onerror=o.onstart=null;try{o.abort()}catch(e){}}r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=IOS;r.maxAlternatives=1;
       r.onresult=e=>{const ts=[...e.results].map(x=>(x[0]&&x[0].transcript||"").trim()).filter(Boolean);
         // Full text so far. iPhone may repeat the whole sentence in every result, so take the longest there.
         const full=IOS?ts.reduce((a,b)=>b.length>=a.length?b:a,""):ts.join(" ");
@@ -1481,7 +1485,7 @@ function webDic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognit
         clearTimeout(quiet);quiet=setTimeout(()=>{try{r.stop()}catch(x){}},IOS?1800:2500)};
       r.onerror=e=>{const c=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":e.error;if(!done)fail(c);else if(c!=="no-speech"&&c!=="aborted")flash(c==="not_granted"?"마이크 권한이 꺼져 있어요.":"음성 인식이 끊겼어요. 다시 눌러 주세요.")};
       r.onstart=()=>{if(!done){done=true;res()}clearTimeout(cap);cap=setTimeout(()=>{try{r.stop()}catch(x){}},20000)};
-      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
+      r.onend=()=>{clearTimeout(quiet);clearTimeout(cap);relMic();if(!done)fail("ended");H.s.forEach(f=>f({state:"idle"}))};r.start()}catch(e){fail("start")}}),
     stop:()=>{try{r&&r.stop()}catch(e){}return Promise.resolve()},
     onPartial:f=>H.p.push(f),onFinal:f=>H.f.push(f),onState:f=>H.s.push(f)}}
 function bindDic(d){if(!d)return;DIC=d;
